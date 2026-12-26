@@ -71,10 +71,14 @@ export async function retirerDuPanier(fd: FormData) {
 export async function validerCommande(fd: FormData) {
   const user = await requireUser(CLIENT_ROLES);
   const mode = fstr(fd, "mode");
+  const paiement = fstr(fd, "paiement");
   const adresse = fstr(fd, "adresse");
   const gouvernorat = fstr(fd, "gouvernorat");
   const ville = fstr(fd, "ville");
   if (mode !== "RETRAIT" && mode !== "LIVRAISON") back("/panier", "Choisissez le retrait ou la livraison.");
+  if (paiement !== "EN_LIGNE" && paiement !== "A_LA_LIVRAISON") {
+    back("/panier", "Choisissez le mode de paiement.");
+  }
   if (mode === "LIVRAISON") {
     if (adresse.length < 5) back("/panier", "Saisissez une adresse de livraison complète.");
     if (!GOUVERNORATS.includes(gouvernorat as (typeof GOUVERNORATS)[number])) {
@@ -106,14 +110,14 @@ export async function validerCommande(fd: FormData) {
     commandeId = await prisma.$transaction(async (tx) => {
       const panier = await tx.panier.findUnique({
         where: { userId: user.id },
-        include: { lignes: { include: { produit: true } } },
+        include: { lignes: { include: { produit: { include: { venteFlash: true } } } } },
       });
       if (!panier || panier.lignes.length === 0) throw new Error("Votre panier est vide.");
 
       let typeVente = "DETAIL";
       let sousTotal = 0;
       const lignes = panier.lignes.map((l) => {
-        const p = calculerPrix(l.produit, l.quantite, user.role);
+        const p = calculerPrix(l.produit, l.quantite, user.role, l.produit.venteFlash);
         if (p.prixUnitaire === null || p.sousTotal === null || !l.produit.actif) {
           throw new Error(`« ${l.produit.nom} » n’est plus commandable.`);
         }
@@ -140,11 +144,14 @@ export async function validerCommande(fd: FormData) {
       }
 
       const frais = mode === "LIVRAISON" ? FRAIS_LIVRAISON : 0;
+      const modePaiement =
+        paiement === "EN_LIGNE" ? "EN_LIGNE" : mode === "LIVRAISON" ? "A_LIVRAISON" : "AU_RETRAIT";
       const commande = await tx.commande.create({
         data: {
           userId: user.id,
           typeVente,
           modeRecuperation: mode,
+          modePaiement,
           total: round3(sousTotal + frais),
           lignes: { create: lignes },
         },
@@ -170,5 +177,16 @@ export async function validerCommande(fd: FormData) {
   } catch (e) {
     back("/panier", e instanceof Error ? e.message : "Impossible de valider la commande.");
   }
-  redirect(`/commandes/${commandeId}?ok=${encodeURIComponent("Commande enregistrée. Merci !")}`);
+  if (paiement === "EN_LIGNE") {
+    redirect(
+      `/commandes/${commandeId}/paiement?ok=${encodeURIComponent(
+        "Commande enregistrée. Procédez au paiement pour obtenir votre facture.",
+      )}`,
+    );
+  }
+  redirect(
+    `/commandes/${commandeId}?ok=${encodeURIComponent(
+      "Commande enregistrée. Le paiement se fera à la livraison ou au retrait.",
+    )}`,
+  );
 }

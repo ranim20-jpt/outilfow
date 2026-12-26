@@ -52,8 +52,14 @@ export default function ProduitForm({
       </label>
       <label>
         Image (URL)
-        <input name="image" defaultValue={produit?.image ?? ""} placeholder="https://…" />
+        <input name="image" defaultValue={produit?.image ?? ""} placeholder="https://… ou /produits/mon-image.jpg" />
       </label>
+      {produit?.image ? (
+        <div style={{ maxWidth: 220 }}>
+          <div className="muted small" style={{ marginBottom: ".35rem" }}>Aperçu actuel</div>
+          <img src={produit.image} alt={produit.nom} style={{ width: "100%", maxHeight: 180, objectFit: "contain", borderRadius: 12, border: "1px solid var(--line)", background: "#fff", padding: ".35rem" }} />
+        </div>
+      ) : null}
       <div className="row">
         <label>
           Prix de détail (DT, HTVA)

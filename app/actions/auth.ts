@@ -1,12 +1,86 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { createSession, destroySession, requireUser } from "@/lib/auth";
+import { envoyerEmailBienvenue, envoyerEmailReinitialisation } from "@/lib/email";
 import { back, fstr } from "@/lib/utils";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_MINUTES = 60;
+
+/** Envoie un lien de réinitialisation valable 1 heure à l'adresse du compte. */
+export async function demanderReinitialisation(fd: FormData) {
+  const email = fstr(fd, "email").toLowerCase();
+  if (!EMAIL.test(email)) back("/mot-de-passe-oublie", "Adresse e-mail invalide.");
+
+  const user = await prisma.user.findUnique({ where: { email } });
+  // Message générique : on n'indique pas si un compte existe avec cet e-mail.
+  if (!user || !user.actif) {
+    redirect(
+      `/mot-de-passe-oublie?ok=${encodeURIComponent(
+        "Si un compte existe avec cet e-mail, un lien de réinitialisation vient d’être envoyé.",
+      )}`,
+    );
+  }
+
+  const token = crypto.randomBytes(32).toString("hex");
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      resetToken: token,
+      resetTokenExpires: new Date(Date.now() + RESET_MINUTES * 60 * 1000),
+    },
+  });
+
+  const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const lien = `${appUrl}/reinitialiser-mot-de-passe?token=${token}`;
+  const mail = await envoyerEmailReinitialisation({ email, prenom: user.prenom, lien }).catch(
+    (e) => ({ sent: false as const, reason: e instanceof Error ? e.message : "Erreur e-mail" }),
+  );
+  if (!mail.sent) {
+    back(
+      "/mot-de-passe-oublie",
+      `Le lien n’a pas pu être envoyé par e-mail : ${mail.reason ?? "raison inconnue"}. Réessayez plus tard.`,
+    );
+  }
+  redirect(
+    `/mot-de-passe-oublie?ok=${encodeURIComponent(
+      `Un e-mail de réinitialisation a été envoyé à ${email}. Le lien est valable ${RESET_MINUTES} minutes.`,
+    )}`,
+  );
+}
+
+/** Vérifie le jeton reçu par e-mail et enregistre le nouveau mot de passe. */
+export async function reinitialiserMotDePasse(fd: FormData) {
+  const token = fstr(fd, "token");
+  const motDePasse = String(fd.get("motDePasse") ?? "");
+  const confirmation = String(fd.get("confirmation") ?? "");
+  const cible = `/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`;
+
+  if (!token) back("/mot-de-passe-oublie", "Lien de réinitialisation invalide.");
+  if (motDePasse.length < 6) back(cible, "Le mot de passe doit contenir au moins 6 caractères.");
+  if (motDePasse !== confirmation) back(cible, "Les deux mots de passe ne correspondent pas.");
+
+  const user = await prisma.user.findUnique({ where: { resetToken: token } });
+  if (!user || !user.resetTokenExpires || user.resetTokenExpires.getTime() < Date.now()) {
+    back("/mot-de-passe-oublie", "Ce lien est invalide ou expiré. Demandez un nouveau lien.");
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      motDePasse: await bcrypt.hash(motDePasse, 10),
+      resetToken: null,
+      resetTokenExpires: null,
+    },
+  });
+  redirect(
+    `/connexion?ok=${encodeURIComponent("Mot de passe réinitialisé. Vous pouvez maintenant vous connecter.")}`,
+  );
+}
 
 export async function inscription(fd: FormData) {
   const role = fstr(fd, "role");
@@ -44,7 +118,17 @@ export async function inscription(fd: FormData) {
     },
   });
   await createSession(user);
-  redirect("/produits");
+  const mail = await envoyerEmailBienvenue({ email, prenom, role }).catch((e) => ({
+    sent: false as const,
+    reason: e instanceof Error ? e.message : "Erreur e-mail",
+  }));
+  redirect(
+    `/profil?ok=${encodeURIComponent(
+      mail.sent
+        ? `Compte créé. Un e-mail de confirmation a été envoyé à ${email}.`
+        : `Compte créé, mais l’e-mail de confirmation n’a pas pu être envoyé : ${mail.reason ?? "raison inconnue"}.`,
+    )}`,
+  );
 }
 
 export async function connexion(fd: FormData) {
@@ -79,6 +163,16 @@ export async function modifierProfil(fd: FormData) {
   if (nouveauMdp && nouveauMdp.length < 6) {
     back("/profil", "Le nouveau mot de passe doit contenir au moins 6 caractères.");
   }
+  const latRaw = fstr(fd, "latitude").replace(",", ".");
+  const lngRaw = fstr(fd, "longitude").replace(",", ".");
+  const latitude = latRaw === "" ? null : Number(latRaw);
+  const longitude = lngRaw === "" ? null : Number(lngRaw);
+  if ((latitude !== null && !Number.isFinite(latitude)) || (longitude !== null && !Number.isFinite(longitude))) {
+    back("/profil", "Coordonn?es GPS invalides.");
+  }
+  if ((latitude === null) !== (longitude === null)) {
+    back("/profil", "Renseignez la latitude et la longitude ensemble.");
+  }
   await prisma.user.update({
     where: { id: user.id },
     data: {
@@ -86,6 +180,8 @@ export async function modifierProfil(fd: FormData) {
       prenom,
       telephone: fstr(fd, "telephone") || null,
       adresse: fstr(fd, "adresse") || null,
+      latitude,
+      longitude,
       ...(user.role === "PROFESSIONNEL"
         ? {
             raisonSociale: fstr(fd, "raisonSociale") || user.raisonSociale,

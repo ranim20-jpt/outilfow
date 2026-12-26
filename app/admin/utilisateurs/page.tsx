@@ -25,6 +25,8 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
               <th>Nom</th>
               <th>E-mail</th>
               <th>Rôle</th>
+              <th>Adresse</th>
+              <th>Coordonnées</th>
               <th>Inscrit le</th>
               <th>Statut</th>
               <th>Disponibilité</th>
@@ -37,9 +39,18 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
                 <td>
                   {u.prenom} {u.nom}
                   {u.raisonSociale && <div className="muted small">{u.raisonSociale}</div>}
+                  {u.telephone && <div className="muted small">{u.telephone}</div>}
                 </td>
                 <td>{u.email}</td>
                 <td>{ROLE_LABELS[u.role as Role]}</td>
+                <td>{u.adresse || <span className="muted small">—</span>}</td>
+                <td>
+                  {u.latitude != null && u.longitude != null ? (
+                    <span className="small">{u.latitude.toFixed(5)}, {u.longitude.toFixed(5)}</span>
+                  ) : (
+                    <span className="muted small">—</span>
+                  )}
+                </td>
                 <td>{fmtDate(u.createdAt)}</td>
                 <td>{u.actif ? <span className="badge ok">Actif</span> : <span className="badge bad">Désactivé</span>}</td>
                 <td>
@@ -73,7 +84,7 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
         </table>
       </div>
 
-      <h2>Créer un utilisateur</h2>
+      <h2>Créer un utilisateur / client</h2>
       <form action={creerUtilisateur} className="stack wide card">
         <div className="row">
           <label>
@@ -95,6 +106,20 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
             <input name="telephone" />
           </label>
         </div>
+        <label>
+          Adresse (séparée)
+          <input name="adresse" placeholder="Rue, ville..." />
+        </label>
+        <div className="row">
+          <label>
+            Latitude
+            <input name="latitude" type="number" step="any" placeholder="36.4510" />
+          </label>
+          <label>
+            Longitude
+            <input name="longitude" type="number" step="any" placeholder="10.7350" />
+          </label>
+        </div>
         <div className="row">
           <label>
             Mot de passe provisoire
@@ -102,7 +127,7 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
           </label>
           <label>
             Rôle
-            <select name="role" defaultValue="LIVREUR">
+            <select name="role" defaultValue="PARTICULIER">
               {ROLES.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS[r]}
@@ -111,6 +136,9 @@ export default async function AdminUtilisateursPage({ searchParams }: { searchPa
             </select>
           </label>
         </div>
+        <p className="muted small" style={{ margin: 0 }}>
+          Les coordonnées GPS sont optionnelles. Si vous les renseignez, indiquez latitude et longitude ensemble.
+        </p>
         <button className="btn" type="submit">
           Créer
         </button>

@@ -29,6 +29,7 @@ export default async function MesCommandesPage() {
                 <th>Articles</th>
                 <th>Mode</th>
                 <th>Total</th>
+                <th>Paiement</th>
                 <th>Statut</th>
                 <th />
               </tr>
@@ -41,6 +42,25 @@ export default async function MesCommandesPage() {
                   <td>{c._count.lignes}</td>
                   <td>{c.modeRecuperation === "LIVRAISON" ? "Livraison" : "Retrait en magasin"}</td>
                   <td>{dt(c.total)}</td>
+                  <td>
+                    {c.paiementStatut === "PAYE" ? (
+                      <>
+                        <span className="badge ok">Payée</span>
+                        <div className="small">
+                          <Link href={`/commandes/${c.id}/facture`}>Facture</Link>
+                        </div>
+                      </>
+                    ) : c.modePaiement === "EN_LIGNE" && c.statut !== "ANNULEE" ? (
+                      <>
+                        <span className="badge warn">Non payée</span>
+                        <div className="small">
+                          <Link href={`/commandes/${c.id}/paiement`}>Payer</Link>
+                        </div>
+                      </>
+                    ) : (
+                      <span className="badge">À la livraison</span>
+                    )}
+                  </td>
                   <td>
                     <span className="badge">{labelOf(STATUTS_COMMANDE, c.statut)}</span>
                     {c.livraison && (

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { GOUVERNORAT_NABEUL } from "@/lib/constants";
+import { numeroFacture } from "@/lib/facture";
 
 /** Retire les accents et la casse pour comparer des libellés saisis librement. */
 export function normaliser(s: string): string {
@@ -61,11 +62,22 @@ export async function changerStatutLivraison(
   await tx.livraison.update({ where: { id: livraisonId }, data: { statut } });
   await tx.historiqueLivraison.create({ data: { livraisonId, statut } });
   if (statut === "LIVREE") {
-    await tx.commande.update({ where: { id: l.commandeId }, data: { statut: "TERMINEE" } });
+    const datePaiement = l.commande.datePaiement ?? new Date();
+    await tx.commande.update({
+      where: { id: l.commandeId },
+      data: {
+        statut: "TERMINEE",
+        paiementStatut: "PAYE",
+        datePaiement,
+        modePaiement: l.commande.modePaiement ?? "A_LIVRAISON",
+        numeroFacture: l.commande.numeroFacture ?? numeroFacture(l.commandeId, datePaiement),
+      },
+    });
   } else if (statut === "EN_PREPARATION") {
     await tx.commande.updateMany({
       where: { id: l.commandeId, statut: "EN_ATTENTE" },
       data: { statut: "EN_PREPARATION" },
     });
   }
+  return l.commandeId;
 }

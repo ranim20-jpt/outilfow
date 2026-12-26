@@ -1,0 +1,344 @@
+{
+  "dataset": "ml/data/demande_hebdo_atelier.csv",
+  "source": "OutilFlow_donnees.xlsx (Données)",
+  "lignes": 3552,
+  "periode": {
+    "debut": "2024-01-29",
+    "fin": "2026-11-23"
+  },
+  "ateliers": [
+    "Centre",
+    "Nord",
+    "Sud"
+  ],
+  "types_outils": [
+    "Cle dynamometrique",
+    "Marteau perforateur",
+    "Meuleuse",
+    "Multimetre",
+    "Perceuse",
+    "Ponceuse",
+    "Scie sauteuse",
+    "Visseuse"
+  ],
+  "split": {
+    "type": "chronologique_80_20",
+    "semaine_coupure": "2026-05-04",
+    "train_lignes": 2832,
+    "test_lignes": 720
+  },
+  "cible": "demandes_observees",
+  "features": [
+    "jours_ouverture_prevus",
+    "chantiers_prevus",
+    "demandes_semaine_precedente",
+    "moyenne_4_semaines_precedentes",
+    "mois",
+    "semaine_iso",
+    "atelier",
+    "type_outil"
+  ],
+  "modele": "HistGradientBoostingRegressor",
+  "metriques": {
+    "modele": {
+      "mae": 2.017,
+      "rmse": 2.69,
+      "r2": 0.5351
+    },
+    "baseline_semaine_precedente": {
+      "mae": 2.792,
+      "rmse": 3.64,
+      "r2": 0.1486
+    },
+    "baseline_moyenne_4_semaines": {
+      "mae": 2.515,
+      "rmse": 3.333,
+      "r2": 0.2862
+    }
+  },
+  "par_atelier": [
+    {
+      "atelier": "Centre",
+      "mae_modele": 2.183,
+      "mae_baseline_semaine_prec": 3.058
+    },
+    {
+      "atelier": "Nord",
+      "mae_modele": 1.835,
+      "mae_baseline_semaine_prec": 2.479
+    },
+    {
+      "atelier": "Sud",
+      "mae_modele": 2.031,
+      "mae_baseline_semaine_prec": 2.837
+    }
+  ],
+  "par_type_outil": [
+    {
+      "type_outil": "Scie sauteuse",
+      "mae_modele": 1.597,
+      "mae_baseline_semaine_prec": 2.144,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Marteau perforateur",
+      "mae_modele": 1.761,
+      "mae_baseline_semaine_prec": 2.633,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Ponceuse",
+      "mae_modele": 1.784,
+      "mae_baseline_semaine_prec": 2.489,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Meuleuse",
+      "mae_modele": 1.879,
+      "mae_baseline_semaine_prec": 2.611,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Cle dynamometrique",
+      "mae_modele": 1.902,
+      "mae_baseline_semaine_prec": 2.7,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Multimetre",
+      "mae_modele": 2.183,
+      "mae_baseline_semaine_prec": 2.678,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Visseuse",
+      "mae_modele": 2.498,
+      "mae_baseline_semaine_prec": 3.656,
+      "volume_test": 90
+    },
+    {
+      "type_outil": "Perceuse",
+      "mae_modele": 2.529,
+      "mae_baseline_semaine_prec": 3.422,
+      "volume_test": 90
+    }
+  ],
+  "apercu_predictions": [
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Cle dynamometrique",
+      "demandes_semaine_precedente": 8,
+      "moyenne_4_semaines_precedentes": 5.0,
+      "demandes_observees": 10,
+      "prediction": 7.01
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Marteau perforateur",
+      "demandes_semaine_precedente": 6,
+      "moyenne_4_semaines_precedentes": 6.75,
+      "demandes_observees": 7,
+      "prediction": 5.0
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Meuleuse",
+      "demandes_semaine_precedente": 10,
+      "moyenne_4_semaines_precedentes": 7.5,
+      "demandes_observees": 10,
+      "prediction": 9.42
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Multimetre",
+      "demandes_semaine_precedente": 4,
+      "moyenne_4_semaines_precedentes": 9.25,
+      "demandes_observees": 5,
+      "prediction": 6.51
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Perceuse",
+      "demandes_semaine_precedente": 11,
+      "moyenne_4_semaines_precedentes": 10.0,
+      "demandes_observees": 13,
+      "prediction": 11.68
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Ponceuse",
+      "demandes_semaine_precedente": 7,
+      "moyenne_4_semaines_precedentes": 6.25,
+      "demandes_observees": 10,
+      "prediction": 6.53
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Scie sauteuse",
+      "demandes_semaine_precedente": 6,
+      "moyenne_4_semaines_precedentes": 5.5,
+      "demandes_observees": 6,
+      "prediction": 6.47
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Centre",
+      "type_outil": "Visseuse",
+      "demandes_semaine_precedente": 12,
+      "moyenne_4_semaines_precedentes": 14.0,
+      "demandes_observees": 16,
+      "prediction": 13.89
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Cle dynamometrique",
+      "demandes_semaine_precedente": 4,
+      "moyenne_4_semaines_precedentes": 3.75,
+      "demandes_observees": 8,
+      "prediction": 5.08
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Marteau perforateur",
+      "demandes_semaine_precedente": 4,
+      "moyenne_4_semaines_precedentes": 2.25,
+      "demandes_observees": 5,
+      "prediction": 4.16
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Meuleuse",
+      "demandes_semaine_precedente": 7,
+      "moyenne_4_semaines_precedentes": 4.25,
+      "demandes_observees": 6,
+      "prediction": 7.07
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Multimetre",
+      "demandes_semaine_precedente": 5,
+      "moyenne_4_semaines_precedentes": 9.0,
+      "demandes_observees": 9,
+      "prediction": 5.42
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Perceuse",
+      "demandes_semaine_precedente": 5,
+      "moyenne_4_semaines_precedentes": 4.75,
+      "demandes_observees": 16,
+      "prediction": 7.75
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Ponceuse",
+      "demandes_semaine_precedente": 3,
+      "moyenne_4_semaines_precedentes": 3.0,
+      "demandes_observees": 3,
+      "prediction": 4.44
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Scie sauteuse",
+      "demandes_semaine_precedente": 1,
+      "moyenne_4_semaines_precedentes": 1.5,
+      "demandes_observees": 5,
+      "prediction": 3.88
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Nord",
+      "type_outil": "Visseuse",
+      "demandes_semaine_precedente": 8,
+      "moyenne_4_semaines_precedentes": 6.5,
+      "demandes_observees": 11,
+      "prediction": 11.27
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Cle dynamometrique",
+      "demandes_semaine_precedente": 8,
+      "moyenne_4_semaines_precedentes": 4.0,
+      "demandes_observees": 5,
+      "prediction": 4.14
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Marteau perforateur",
+      "demandes_semaine_precedente": 3,
+      "moyenne_4_semaines_precedentes": 4.0,
+      "demandes_observees": 2,
+      "prediction": 3.01
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Meuleuse",
+      "demandes_semaine_precedente": 7,
+      "moyenne_4_semaines_precedentes": 4.5,
+      "demandes_observees": 9,
+      "prediction": 4.88
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Multimetre",
+      "demandes_semaine_precedente": 3,
+      "moyenne_4_semaines_precedentes": 2.25,
+      "demandes_observees": 3,
+      "prediction": 3.57
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Perceuse",
+      "demandes_semaine_precedente": 11,
+      "moyenne_4_semaines_precedentes": 7.0,
+      "demandes_observees": 12,
+      "prediction": 8.01
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Ponceuse",
+      "demandes_semaine_precedente": 2,
+      "moyenne_4_semaines_precedentes": 3.5,
+      "demandes_observees": 4,
+      "prediction": 2.83
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Scie sauteuse",
+      "demandes_semaine_precedente": 8,
+      "moyenne_4_semaines_precedentes": 4.75,
+      "demandes_observees": 4,
+      "prediction": 3.88
+    },
+    {
+      "semaine_du": "2026-11-23",
+      "atelier": "Sud",
+      "type_outil": "Visseuse",
+      "demandes_semaine_precedente": 3,
+      "moyenne_4_semaines_precedentes": 6.0,
+      "demandes_observees": 7,
+      "prediction": 8.09
+    }
+  ]
+}

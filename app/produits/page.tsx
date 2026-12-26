@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { PAGE_SIZE } from "@/lib/constants";
 import { dt } from "@/lib/format";
+import { promoAffichee } from "@/lib/pricing";
+import Countdown from "../components/Countdown";
 import StockBadge from "../components/StockBadge";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -37,15 +39,27 @@ export default async function CataloguePage({ searchParams }: { searchParams: SP
   const total = await prisma.produit.count({ where });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, pages);
-  const [produits, categories] = await Promise.all([
+  const maintenant = new Date();
+  const [produits, categories, ventesFlash] = await Promise.all([
     prisma.produit.findMany({
       where,
       orderBy,
       skip: (safePage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: { categorie: true },
+      include: { categorie: true, venteFlash: true },
     }),
     prisma.categorie.findMany({ orderBy: { nom: "asc" } }),
+    prisma.venteFlash.findMany({
+      where: {
+        active: true,
+        dateDebut: { lte: maintenant },
+        dateFin: { gte: maintenant },
+        produit: { actif: true, quantiteStock: { gt: 0 } },
+      },
+      include: { produit: { include: { categorie: true } } },
+      orderBy: { dateFin: "asc" },
+      take: 4,
+    }),
   ]);
 
   const href = (p: number) => {
@@ -69,6 +83,58 @@ export default async function CataloguePage({ searchParams }: { searchParams: SP
           </p>
         </div>
       </div>
+
+      {ventesFlash.length > 0 && !q && !categorie && (
+        <div className="flash-promo-strip">
+          <div className="flash-promo-strip-head">
+            <div>
+              <strong>⚡ Ventes flash en cours</strong>
+              <p className="muted small" style={{ margin: 0 }}>Profitez des prix réduits avant la fin du chrono.</p>
+            </div>
+            <span className="badge flash">{ventesFlash.length} offre{ventesFlash.length > 1 ? "s" : ""}</span>
+          </div>
+          <div className="flash-promo-strip-items">
+            {ventesFlash.map((v) => {
+              const promo = promoAffichee(v, v.produit.prixDetail);
+              if (!promo) return null;
+              return (
+                <Link key={v.id} href={`/produits/${v.produit.id}`} className="flash-promo-pill">
+                  <span className="flash-promo-name">{v.produit.nom}</span>
+                  <span className="price promo">{dt(promo.prixPromo)}</span>
+                  <span className="badge flash">-{promo.remise}%</span>
+                  <span className="countdown"><Countdown fin={promo.dateFin.toISOString()} /></span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {ventesFlash.length > 0 && !q && !categorie && (
+        <div className="flash-promo-strip">
+          <div className="flash-promo-strip-head">
+            <div>
+              <strong>⚡ Ventes flash en cours</strong>
+              <p className="muted small" style={{ margin: 0 }}>Profitez des prix réduits avant la fin du chrono.</p>
+            </div>
+            <span className="badge flash">{ventesFlash.length} offre{ventesFlash.length > 1 ? "s" : ""}</span>
+          </div>
+          <div className="flash-promo-strip-items">
+            {ventesFlash.map((v) => {
+              const promo = promoAffichee(v, v.produit.prixDetail);
+              if (!promo) return null;
+              return (
+                <Link key={v.id} href={`/produits/${v.produit.id}`} className="flash-promo-pill">
+                  <span className="flash-promo-name">{v.produit.nom}</span>
+                  <span className="price promo">{dt(promo.prixPromo)}</span>
+                  <span className="badge flash">-{promo.remise}%</span>
+                  <span className="countdown"><Countdown fin={promo.dateFin.toISOString()} /></span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <form className="filters" method="get">
         <label>
@@ -110,27 +176,53 @@ export default async function CataloguePage({ searchParams }: { searchParams: SP
       {prixInvalide && <p className="flash error">Le prix minimum ne peut pas dépasser le prix maximum.</p>}
 
       <div className="grid products">
-        {produits.map((p) => (
-          <Link key={p.id} href={`/produits/${p.id}`} className="card link product-card">
-            <div className="product-mark" aria-hidden="true">
-              <span>{p.nom.charAt(0)}</span>
-            </div>
-            <span className="chip">{p.categorie.nom}</span>
-            <strong>{p.nom}</strong>
-            <div className="price-row">
-              <span className="price">{dt(p.prixDetail)}</span>
-              {isPro && p.prixGros !== null && <span className="badge gros">Pro {dt(p.prixGros)}</span>}
-            </div>
-            {isPro && p.prixGros !== null && (
-              <span className="small muted">
-                Prix pro dès {p.quantiteMinGros} {p.unite}
-              </span>
-            )}
-            <div className="product-meta">
-              <StockBadge quantiteStock={p.quantiteStock} seuilAlerte={p.seuilAlerte} prixDetail={p.prixDetail} />
-            </div>
-          </Link>
-        ))}
+        {produits.map((p) => {
+          const promo = promoAffichee(p.venteFlash, p.prixDetail);
+          return (
+            <Link
+              key={p.id}
+              href={`/produits/${p.id}`}
+              className={`card link product-card${promo ? " flash-product" : ""}`}
+            >
+              {p.image ? (
+                <div className="product-photo" aria-hidden="true">
+                  <img src={p.image} alt={p.nom} loading="lazy" />
+                </div>
+              ) : (
+                <div className="product-mark" aria-hidden="true">
+                  <span>{p.nom.charAt(0)}</span>
+                </div>
+              )}
+              <span className="chip">{p.categorie.nom}</span>
+              <strong>{p.nom}</strong>
+              <div className="price-row">
+                {promo ? (
+                  <>
+                    <span className="price promo">{dt(promo.prixPromo)}</span>
+                    <span className="price-old">{dt(p.prixDetail)}</span>
+                    <span className="badge flash">-{promo.remise}%</span>
+                  </>
+                ) : (
+                  <span className="price">{dt(p.prixDetail)}</span>
+                )}
+                {isPro && p.prixGros !== null && <span className="badge gros">Pro {dt(p.prixGros)}</span>}
+              </div>
+              {promo && (
+                <span className="flash-line small">
+                  Vente flash · <Countdown fin={promo.dateFin.toISOString()} />
+                </span>
+              )}
+              {isPro && p.prixGros !== null && (
+                <span className="small muted">
+                  Prix pro dès {p.quantiteMinGros} {p.unite}
+                </span>
+              )}
+              <div className="product-meta">
+                <StockBadge quantiteStock={p.quantiteStock} seuilAlerte={p.seuilAlerte} prixDetail={p.prixDetail} />
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       {produits.length === 0 && <p className="card empty">Aucun produit ne correspond à votre recherche.</p>}

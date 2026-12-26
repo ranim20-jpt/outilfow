@@ -5,7 +5,7 @@ import { STATUTS_LIVRAISON, labelOf } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import { estLivraisonNabeul } from "@/lib/livraison";
 import Flash from "../components/Flash";
-import { majStatutLivraison } from "../actions/livreur";
+import { majStatutLivraison, prendreEnCharge } from "../actions/livreur";
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -75,14 +75,30 @@ function CartePosition({ livraison }: { livraison: Livraison }) {
 export default async function LivreurPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const livreur = await requireUser(["LIVREUR"]);
-  const livraisons = await prisma.livraison.findMany({
-    where: { livreurId: livreur.id },
-    orderBy: { dateAffectation: "desc" },
-    include: {
-      commande: { include: { user: true, lignes: { include: { produit: true } } } },
-      historique: { orderBy: { dateChangement: "asc" } },
-    },
-  });
+  const [livraisons, disponibles] = await Promise.all([
+    prisma.livraison.findMany({
+      where: { livreurId: livreur.id },
+      orderBy: { dateAffectation: "desc" },
+      include: {
+        commande: { include: { user: true, lignes: { include: { produit: true } } } },
+        historique: { orderBy: { dateChangement: "asc" } },
+      },
+    }),
+    // Livraisons créées mais pas encore affectées à un livreur : elles
+    // apparaissent immédiatement ici pour être prises en charge.
+    prisma.livraison.findMany({
+      where: {
+        livreurId: null,
+        statut: { notIn: ["LIVREE", "ECHEC"] },
+        commande: { statut: { not: "ANNULEE" } },
+      },
+      orderBy: { commande: { dateCommande: "desc" } },
+      include: {
+        commande: { include: { user: true, lignes: { include: { produit: true } } } },
+        historique: { orderBy: { dateChangement: "asc" } },
+      },
+    }),
+  ]);
 
   const terminee = (s: string) => s === "LIVREE" || s === "ECHEC";
   const aFaire = livraisons.filter((l) => !terminee(l.statut));
@@ -157,10 +173,64 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
     </div>
   );
 
+  const carteDisponible = (l: LivraisonComplete) => (
+    <div key={l.id} className="card delivery-card">
+      <h3>
+        Commande #{l.commandeId} <span className="badge warn">Nouvelle</span>
+      </h3>
+      <p className="small" style={{ margin: 0 }}>
+        <span className="badge">{l.gouvernorat ?? "Gouvernorat non précisé"}</span>
+        {l.ville && l.ville !== l.gouvernorat && <> · {l.ville}</>}
+      </p>
+      {estLivraisonNabeul(l) && <CartePosition livraison={l} />}
+      <p style={{ margin: 0 }}>
+        <strong>Adresse :</strong> {l.adresseLivraison}
+      </p>
+      <p style={{ margin: 0 }}>
+        <strong>Client :</strong> {l.commande.user.prenom} {l.commande.user.nom}
+        {l.commande.user.telephone && (
+          <>
+            {" · "}
+            <a href={`tel:${l.commande.user.telephone.replace(/\s/g, "")}`}>
+              {l.commande.user.telephone}
+            </a>
+          </>
+        )}
+      </p>
+      <ul className="small">
+        {l.commande.lignes.map((x) => (
+          <li key={x.id}>
+            {x.quantite} × {x.produit.nom}
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">
+        Total commande : {dt(l.commande.total)} · passée le {fmtDate(l.commande.dateCommande)}
+      </p>
+      <form action={prendreEnCharge}>
+        <input type="hidden" name="livraisonId" value={l.id} />
+        <button className="btn shrink" type="submit">
+          Prendre en charge
+        </button>
+      </form>
+    </div>
+  );
+
   return (
     <>
       <h1>Mes livraisons</h1>
       <Flash error={sp.error} ok={sp.ok} />
+
+      <h2>Nouvelles livraisons à prendre ({disponibles.length})</h2>
+      <p className="muted small">
+        Commandes à livrer non encore affectées. Prenez-en une en charge pour la voir dans vos
+        livraisons à effectuer.
+      </p>
+      {disponibles.length === 0 ? (
+        <p className="card muted">Aucune nouvelle livraison à prendre pour le moment.</p>
+      ) : (
+        <div className="grid deliveries">{disponibles.map(carteDisponible)}</div>
+      )}
 
       <h2>À Nabeul ({aNabeul.length})</h2>
       <p className="muted small">

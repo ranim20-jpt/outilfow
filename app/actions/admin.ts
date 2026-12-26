@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ROLES, STATUTS_COMMANDE, STATUTS_LIVRAISON } from "@/lib/constants";
+import { envoyerEmailBienvenue, envoyerEmailFacture } from "@/lib/email";
 import { changerStatutLivraison } from "@/lib/livraison";
 import { notifierStock } from "@/lib/stock";
 import { back, fnum, fstr } from "@/lib/utils";
@@ -64,6 +65,81 @@ export async function supprimerProduit(fd: FormData) {
   }
   await prisma.produit.delete({ where: { id } });
   back("/admin/produits", "Produit supprimé.", "ok");
+}
+
+export async function enregistrerVenteFlash(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const page = "/admin/ventes-flash";
+  const produitId = Number(fd.get("produitId"));
+  const prixPromo = fnum(fd, "prixPromo");
+  const debutStr = fstr(fd, "dateDebut");
+  const finStr = fstr(fd, "dateFin");
+  const active = fd.get("active") !== null;
+
+  const produit = await prisma.produit.findUnique({ where: { id: produitId } });
+  if (!produit || !produit.actif) back(page, "Produit introuvable ou archivé.");
+  if (produit.prixDetail === null) {
+    back(page, "Ce produit n’a pas de prix de détail : impossible de créer une vente flash.");
+  }
+  if (prixPromo === null || prixPromo <= 0) back(page, "Saisissez un prix promotionnel valide.");
+  if (prixPromo >= produit.prixDetail) {
+    back(page, "Le prix promotionnel doit être inférieur au prix de détail.");
+  }
+
+  const dateDebut = debutStr ? new Date(debutStr) : new Date();
+  const dateFin = finStr ? new Date(finStr) : null;
+  if (!dateFin || Number.isNaN(dateDebut.getTime()) || Number.isNaN(dateFin.getTime())) {
+    back(page, "Dates invalides.");
+  }
+  if (dateFin.getTime() <= dateDebut.getTime()) {
+    back(page, "La date de fin doit être après la date de début.");
+  }
+
+  const existante = await prisma.venteFlash.findUnique({ where: { produitId } });
+  const dejaEnCours =
+    existante !== null &&
+    existante.active &&
+    existante.dateDebut.getTime() <= Date.now() &&
+    existante.dateFin.getTime() > Date.now();
+
+  await prisma.venteFlash.upsert({
+    where: { produitId },
+    update: { prixPromo, dateDebut, dateFin, active },
+    create: { produitId, prixPromo, dateDebut, dateFin, active },
+  });
+
+  // Une notification client est créée uniquement quand la vente flash démarre.
+  if (!dejaEnCours) {
+    await prisma.notification.create({
+      data: {
+        type: "PROMO",
+        cible: "CLIENT",
+        produitId,
+        titre: "Vente flash",
+        message: `${produit.nom} à ${prixPromo.toFixed(3)} DT au lieu de ${produit.prixDetail.toFixed(3)} DT, jusqu’au ${dateFin.toLocaleString("fr-FR")}.`,
+      },
+    });
+  }
+  back(page, "Vente flash enregistrée.", "ok");
+}
+
+export async function basculerVenteFlash(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const id = Number(fd.get("id"));
+  const vente = await prisma.venteFlash.findUnique({ where: { id } });
+  if (!vente) back("/admin/ventes-flash", "Vente flash introuvable.");
+  await prisma.venteFlash.update({ where: { id }, data: { active: !vente.active } });
+  back(
+    "/admin/ventes-flash",
+    vente.active ? "Vente flash désactivée." : "Vente flash réactivée.",
+    "ok",
+  );
+}
+
+export async function supprimerVenteFlash(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  await prisma.venteFlash.delete({ where: { id: Number(fd.get("id")) } });
+  back("/admin/ventes-flash", "Vente flash supprimée.", "ok");
 }
 
 export async function creerCategorie(fd: FormData) {
@@ -163,10 +239,23 @@ export async function changerStatutLivraisonAdmin(fd: FormData) {
   const livraisonId = Number(fd.get("livraisonId"));
   const statut = fstr(fd, "statut");
   if (!STATUTS_LIVRAISON.some((s) => s.value === statut)) back("/admin/commandes", "Statut invalide.");
+  let commandeId: number;
   try {
-    await prisma.$transaction((tx) => changerStatutLivraison(tx, livraisonId, statut));
+    commandeId = await prisma.$transaction((tx) => changerStatutLivraison(tx, livraisonId, statut));
   } catch (e) {
     back("/admin/commandes", e instanceof Error ? e.message : "Erreur.");
+  }
+  if (statut === "LIVREE") {
+    const mail = await envoyerEmailFacture(commandeId).catch((e) => ({
+      sent: false as const,
+      reason: e instanceof Error ? e.message : "Erreur e-mail",
+    }));
+    if (mail.sent) back("/admin/commandes", "Livraison marquée comme livrée. Facture envoyée par e-mail au client.", "ok");
+    back(
+      "/admin/commandes",
+      `Livraison marquée comme livrée, mais la facture n’a pas été envoyée par e-mail : ${mail.reason ?? "raison inconnue"}.`,
+      "ok",
+    );
   }
   back("/admin/commandes", "Statut de livraison mis à jour.", "ok");
 }
@@ -181,6 +270,16 @@ export async function creerUtilisateur(fd: FormData) {
   if (!EMAIL.test(email)) back("/admin/utilisateurs", "Adresse e-mail invalide.");
   if (motDePasse.length < 6) back("/admin/utilisateurs", "Mot de passe : 6 caractères minimum.");
   if (await prisma.user.findUnique({ where: { email } })) back("/admin/utilisateurs", "Cet e-mail est déjà utilisé.");
+  const latRaw = fstr(fd, "latitude").replace(",", ".");
+  const lngRaw = fstr(fd, "longitude").replace(",", ".");
+  const latitude = latRaw === "" ? null : Number(latRaw);
+  const longitude = lngRaw === "" ? null : Number(lngRaw);
+  if ((latitude !== null && !Number.isFinite(latitude)) || (longitude !== null && !Number.isFinite(longitude))) {
+    back("/admin/utilisateurs", "Coordonn?es GPS invalides.");
+  }
+  if ((latitude === null) !== (longitude === null)) {
+    back("/admin/utilisateurs", "Renseignez la latitude et la longitude ensemble.");
+  }
   await prisma.user.create({
     data: {
       nom: fstr(fd, "nom"),
@@ -188,10 +287,25 @@ export async function creerUtilisateur(fd: FormData) {
       email,
       role,
       telephone: fstr(fd, "telephone") || null,
+      adresse: fstr(fd, "adresse") || null,
+      latitude,
+      longitude,
       motDePasse: await bcrypt.hash(motDePasse, 10),
     },
   });
-  back("/admin/utilisateurs", "Utilisateur créé.", "ok");
+  const mail = await envoyerEmailBienvenue({
+    email,
+    prenom: fstr(fd, "prenom"),
+    role,
+    motDePasse,
+  }).catch((e) => ({ sent: false as const, reason: e instanceof Error ? e.message : "Erreur e-mail" }));
+  back(
+    "/admin/utilisateurs",
+    mail.sent
+      ? `Utilisateur créé. Un e-mail de confirmation a été envoyé à ${email}.`
+      : `Utilisateur créé, mais l’e-mail de confirmation n’a pas pu être envoyé : ${mail.reason ?? "raison inconnue"}.`,
+    "ok",
+  );
 }
 
 export async function basculerActif(fd: FormData) {
@@ -238,4 +352,26 @@ export async function supprimerNotification(fd: FormData) {
   const id = Number(fd.get("id"));
   await prisma.notification.delete({ where: { id } }).catch(() => null);
   back("/admin", "Notification supprimée.", "ok");
+}
+
+export async function repondreReclamation(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const id = Number(fd.get("id"));
+  const statut = fstr(fd, "statut") || "EN_COURS";
+  const reponse = fstr(fd, "reponse").slice(0, 2000) || null;
+  const allowed = ["OUVERTE", "EN_COURS", "RESOLUE", "FERMEE"];
+  if (!allowed.includes(statut)) back("/admin/reclamations", "Statut invalide.");
+  await prisma.reclamation.update({ where: { id }, data: { statut, reponse } });
+  back("/admin/reclamations", "R?clamation mise ? jour.", "ok");
+}
+
+export async function repondreRetour(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const id = Number(fd.get("id"));
+  const statut = fstr(fd, "statut") || "DEMANDE";
+  const reponse = fstr(fd, "reponse").slice(0, 2000) || null;
+  const allowed = ["DEMANDE", "ACCEPTE", "REFUSE", "TERMINE"];
+  if (!allowed.includes(statut)) back("/admin/retours", "Statut invalide.");
+  await prisma.retour.update({ where: { id }, data: { statut, reponse } });
+  back("/admin/retours", "Demande de retour mise ? jour.", "ok");
 }

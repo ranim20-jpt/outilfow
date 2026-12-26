@@ -16,7 +16,9 @@
     "ml:train:rupture": "python ml/ml_reference.py --tache rupture_stock",
     "ml:train:demande": "python ml/ml_reference.py --tache demande_hebdo",
     "ml:train:ca": "python ml/ml_reference.py --tache ca_journalier",
-    "ml:generate": "python ml/generer_dataset.py --seed 42 --catalogue prisma/catalogue.json --out ml/data"
+    "ml:generate": "python ml/generer_dataset.py --seed 42 --catalogue prisma/catalogue.json --out ml/data",
+    "mail:test": "node scripts/test-email.mjs",
+    "ml:demande:atelier": "python ml/predire_demande_atelier.py"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -27,12 +29,14 @@
     "jose": "^6.0.0",
     "leaflet": "^1.9.4",
     "next": "^15.5.0",
+    "nodemailer": "^10.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.22",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "prisma": "^6.19.0",

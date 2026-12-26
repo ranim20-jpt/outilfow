@@ -5,11 +5,16 @@ import { calculerPrix, round3 } from "./pricing";
 export async function chargerPanier(userId: number, role: string) {
   const panier = await prisma.panier.findUnique({
     where: { userId },
-    include: { lignes: { include: { produit: true }, orderBy: { id: "asc" } } },
+    include: {
+      lignes: {
+        include: { produit: { include: { venteFlash: true } } },
+        orderBy: { id: "asc" },
+      },
+    },
   });
   const lignes = (panier?.lignes ?? []).map((l) => ({
     ...l,
-    ...calculerPrix(l.produit, l.quantite, role),
+    ...calculerPrix(l.produit, l.quantite, role, l.produit.venteFlash),
   }));
   const sousTotal = round3(lignes.reduce((s, l) => s + (l.sousTotal ?? 0), 0));
   return { lignes, sousTotal };

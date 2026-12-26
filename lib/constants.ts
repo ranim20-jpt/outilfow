@@ -13,6 +13,43 @@ export const CLIENT_ROLES: Role[] = ["PARTICULIER", "PROFESSIONNEL"];
 // Frais fixes de livraison (en DT)
 export const FRAIS_LIVRAISON = 7;
 
+// Taux de TVA appliqué sur les factures (19 % en Tunisie)
+export const TVA_TAUX = 0.19;
+
+// Informations affichées en en-tête des factures
+export const ENTREPRISE = {
+  nom: "Quincaillerie Bochtiba",
+  adresse: "Nabeul, Tunisie",
+  telephone: "70 000 000",
+  email: "contact@outilflow.tn",
+} as const;
+
+export const STATUTS_PAIEMENT: readonly Option[] = [
+  { value: "IMPAYE", label: "Non payée" },
+  { value: "PAYE", label: "Payée" },
+];
+
+export const STATUTS_RECLAMATION: readonly Option[] = [
+  { value: "OUVERTE", label: "Ouverte" },
+  { value: "EN_COURS", label: "En cours" },
+  { value: "RESOLUE", label: "Résolue" },
+  { value: "FERMEE", label: "Fermée" },
+];
+
+export const STATUTS_RETOUR: readonly Option[] = [
+  { value: "DEMANDE", label: "Demandé" },
+  { value: "ACCEPTE", label: "Accepté" },
+  { value: "REFUSE", label: "Refusé" },
+  { value: "TERMINE", label: "Terminé" },
+];
+
+// EN_LIGNE : carte bancaire (simulation) · A_LIVRAISON / AU_RETRAIT : espèces
+export const MODES_PAIEMENT: readonly Option[] = [
+  { value: "EN_LIGNE", label: "Carte bancaire en ligne" },
+  { value: "A_LIVRAISON", label: "Paiement à la livraison" },
+  { value: "AU_RETRAIT", label: "Paiement au retrait en magasin" },
+];
+
 // Les 24 gouvernorats de Tunisie (le gouvernorat sert à répartir les livraisons)
 export const GOUVERNORATS = [
   "Ariana",

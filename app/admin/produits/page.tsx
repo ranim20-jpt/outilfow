@@ -72,7 +72,10 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
             {produits.map((p) => (
               <tr key={p.id}>
                 <td>
-                  <div className="cell-product">
+                  <div className="cell-product" style={{ display: "flex", gap: ".75rem", alignItems: "center" }}>
+                    {p.image ? (
+                      <img src={p.image} alt={p.nom} loading="lazy" style={{ width: 44, height: 44, objectFit: "contain", borderRadius: 8, border: "1px solid var(--line)", background: "#fff", flex: "0 0 auto" }} />
+                    ) : null}
                     <div>
                       <span className="title">{p.nom}</span>
                       <div className="muted small">{p.codeStq}</div>

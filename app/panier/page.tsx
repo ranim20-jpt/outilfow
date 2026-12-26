@@ -47,7 +47,10 @@ export default async function PanierPage({ searchParams }: { searchParams: SP })
                   return (
                     <tr key={l.id}>
                       <td>
-                        <div className="cell-product">
+                        <div className="cell-product" style={{ display: "flex", gap: ".75rem", alignItems: "center" }}>
+                          {l.produit.image ? (
+                            <img src={l.produit.image} alt={l.produit.nom} loading="lazy" style={{ width: 56, height: 56, objectFit: "contain", borderRadius: 10, border: "1px solid var(--line)", background: "#fff", flex: "0 0 auto" }} />
+                          ) : null}
                           <div>
                             <Link href={`/produits/${l.produitId}`} className="title">{l.produit.nom}</Link>
                             <div className="muted small">Stock disponible : {l.produit.quantiteStock}</div>
@@ -69,7 +72,9 @@ export default async function PanierPage({ searchParams }: { searchParams: SP })
                         </form>
                       </td>
                       <td>
-                        {dt(l.prixUnitaire)} {l.tarif === "GROS" && <span className="badge gros">Gros</span>}
+                        {dt(l.prixUnitaire)}{" "}
+                        {l.tarif === "GROS" && <span className="badge gros">Gros</span>}
+                        {l.tarif === "PROMO" && <span className="badge flash">Vente flash</span>}
                       </td>
                       <td>{dt(l.sousTotal)}</td>
                       <td>

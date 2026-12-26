@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { CLIENT_ROLES, type Role } from "@/lib/constants";
+import { fmtDate } from "@/lib/format";
+import NotifDropdown from "./NotifDropdown";
 import { deconnexion } from "../actions/auth";
 
 function Icon({ d, paths }: { d?: string; paths?: string[] }) {
@@ -16,6 +18,9 @@ const icons = {
   catalogue: { paths: ["M4 5h6v6H4z", "M14 5h6v6h-6z", "M4 15h6v4H4z", "M14 15h6v4h-6z"] },
   panier: { paths: ["M6 6h15l-1.5 8.5H7.5L6 6z", "M6 6 5 3H2", "M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"] },
   commandes: { paths: ["M7 4h7l4 4v12H7z", "M14 4v4h4", "M10 12h5", "M10 16h5"] },
+  avis: { paths: ["M12 3.5 14.9 9l5.6.4-4.3 3.6 1.4 5.5L12 15.4 6.4 18.5 7.8 13 3.5 9.4 9.1 9z"] },
+  reclamation: { paths: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "M12 7v3", "M12 13h.01"] },
+  retour: { paths: ["M3 10h10a4 4 0 0 1 0 8H9", "M7 6 3 10l4 4"] },
   admin: { paths: ["M4 13h4v7H4z", "M10 9h4v11h-4z", "M16 4h4v16h-4z"] },
   livraison: { paths: ["M2 7h11v8H2z", "M13 10h4l3 3v2h-7z", "M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"] },
   profil: { paths: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 20a8 8 0 0 1 16 0"] },
@@ -40,7 +45,7 @@ export default async function Header() {
   const isAdmin = !!user?.actif && role === "ADMIN";
   const isLivreur = !!user?.actif && role === "LIVREUR";
 
-  const [cartAgg, adminAlertCount, clientNotifCount] = await Promise.all([
+  const [cartAgg, adminAlertCount, clientNotifCount, clientNotifs, adminNotifs] = await Promise.all([
     isClient
       ? prisma.lignePanier.aggregate({ where: { panier: { userId: user!.id } }, _sum: { quantite: true } })
       : Promise.resolve(null),
@@ -50,6 +55,22 @@ export default async function Header() {
     isClient
       ? prisma.notification.count({ where: { cible: "CLIENT" } })
       : Promise.resolve(0),
+    isClient
+      ? prisma.notification.findMany({
+          where: { cible: "CLIENT" },
+          orderBy: { date: "desc" },
+          take: 5,
+          select: { id: true, type: true, titre: true, message: true, date: true },
+        })
+      : Promise.resolve([]),
+    isAdmin
+      ? prisma.notification.findMany({
+          where: { cible: "ADMIN", lue: false },
+          orderBy: { date: "desc" },
+          take: 5,
+          select: { id: true, type: true, titre: true, message: true, date: true },
+        })
+      : Promise.resolve([]),
   ]);
   const cartCount = cartAgg?._sum.quantite ?? 0;
 
@@ -79,13 +100,32 @@ export default async function Header() {
                   <Icon {...icons.commandes} />
                   <span className="sr-only">Mes commandes</span>
                 </Link>
-                <Link href="/notifications" className="icon-link" title="Notifications" aria-label="Notifications">
-                  <span className="icon-wrap">
-                    <Icon {...icons.notif} />
-                    {clientNotifCount > 0 && <span className="icon-badge">{clientNotifCount}</span>}
-                  </span>
-                  <span className="sr-only">Notifications</span>
+                <Link href="/avis" className="icon-link" title="Mes avis" aria-label="Mes avis">
+                  <Icon {...icons.avis} />
+                  <span className="sr-only">Mes avis</span>
                 </Link>
+                <Link href="/reclamations" className="icon-link" title="Réclamations" aria-label="Réclamations">
+                  <Icon {...icons.reclamation} />
+                  <span className="sr-only">Réclamations</span>
+                </Link>
+                <Link href="/retours" className="icon-link" title="Retours" aria-label="Retours">
+                  <Icon {...icons.retour} />
+                  <span className="sr-only">Retours</span>
+                </Link>
+                <NotifDropdown
+                  label="Notifications"
+                  href="/notifications"
+                  count={clientNotifCount}
+                  emptyMessage="Aucune notification pour le moment."
+                  items={clientNotifs.map((n) => ({
+                    id: n.id,
+                    title: n.titre,
+                    message: n.message,
+                    date: fmtDate(n.date),
+                    badge: n.type === "PROMO" ? "Promo" : "Annonce",
+                    tone: n.type === "PROMO" ? "promo" : "info",
+                  }))}
+                />
               </>
             )}
             {isAdmin && (
@@ -94,13 +134,21 @@ export default async function Header() {
                   <Icon {...icons.admin} />
                   <span className="sr-only">Administration</span>
                 </Link>
-                <Link href="/admin" className="icon-link" title="Alertes stock" aria-label="Alertes stock">
-                  <span className="icon-wrap">
-                    <Icon {...icons.notif} />
-                    {adminAlertCount > 0 && <span className="icon-badge danger">{adminAlertCount}</span>}
-                  </span>
-                  <span className="sr-only">Alertes stock</span>
-                </Link>
+                <NotifDropdown
+                  label="Alertes stock"
+                  href="/admin#stock"
+                  count={adminAlertCount}
+                  danger
+                  emptyMessage="Aucune alerte de stock non lue."
+                  items={adminNotifs.map((n) => ({
+                    id: n.id,
+                    title: n.titre,
+                    message: n.message,
+                    date: fmtDate(n.date),
+                    badge: n.type === "RUPTURE" ? "Rupture" : "Stock faible",
+                    tone: n.type === "RUPTURE" ? "danger" : "warn",
+                  }))}
+                />
               </>
             )}
             {isLivreur && (

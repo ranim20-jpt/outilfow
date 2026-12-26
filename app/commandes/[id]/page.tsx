@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { CLIENT_ROLES, STATUTS_COMMANDE, STATUTS_LIVRAISON, labelOf } from "@/lib/constants";
+import { CLIENT_ROLES, MODES_PAIEMENT, STATUTS_COMMANDE, STATUTS_LIVRAISON, labelOf } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import Flash from "../../components/Flash";
 
@@ -52,7 +52,10 @@ export default async function CommandePage({ params, searchParams }: Props) {
             {commande.lignes.map((x) => (
               <tr key={x.id}>
                 <td>
-                  <div className="cell-product">
+                  <div className="cell-product" style={{ display: "flex", gap: ".75rem", alignItems: "center" }}>
+                    {x.produit.image ? (
+                      <img src={x.produit.image} alt={x.produit.nom} loading="lazy" style={{ width: 48, height: 48, objectFit: "contain", borderRadius: 8, border: "1px solid var(--line)", background: "#fff", flex: "0 0 auto" }} />
+                    ) : null}
                     <span className="title">{x.produit.nom}</span>
                   </div>
                 </td>
@@ -70,6 +73,56 @@ export default async function CommandePage({ params, searchParams }: Props) {
         </p>
       )}
       <p className="total">Total : {dt(commande.total)}</p>
+
+      <div className="card pay-box">
+        <h3>Paiement</h3>
+        <p style={{ margin: 0 }}>
+          Statut :{" "}
+          {commande.paiementStatut === "PAYE" ? (
+            <span className="badge ok">Payée</span>
+          ) : (
+            <span className="badge warn">Non payée</span>
+          )}
+          {commande.modePaiement && (
+            <span className="muted small"> · {labelOf(MODES_PAIEMENT, commande.modePaiement)}</span>
+          )}
+        </p>
+        {commande.paiementStatut === "PAYE" ? (
+          <>
+            <p className="muted small" style={{ margin: 0 }}>
+              Facture {commande.numeroFacture}
+              {commande.datePaiement && ` · payée le ${fmtDate(commande.datePaiement)}`}
+            </p>
+            <Link className="btn" href={`/commandes/${commande.id}/facture`}>
+              Voir / imprimer la facture
+            </Link>
+          </>
+        ) : commande.modePaiement === "EN_LIGNE" && commande.statut !== "ANNULEE" ? (
+          <>
+            <p className="muted small" style={{ margin: 0 }}>
+              Votre commande est enregistrée. Réglez-la pour recevoir votre facture.
+            </p>
+            <Link className="btn" href={`/commandes/${commande.id}/paiement`}>
+              Payer maintenant
+            </Link>
+          </>
+        ) : (
+          <p className="muted small" style={{ margin: 0 }}>
+            {commande.modeRecuperation === "LIVRAISON"
+              ? "Le paiement se fera à la livraison. La facture sera disponible après confirmation du paiement."
+              : "Le paiement se fera au retrait en magasin. La facture sera disponible après confirmation du paiement."}
+          </p>
+        )}
+      </div>
+
+      <div className="card" style={{ display: "grid", gap: ".5rem" }}>
+        <h3 style={{ margin: 0 }}>Besoin d'aide ?</h3>
+        <p className="muted small" style={{ margin: 0 }}>Un problème avec cette commande ? Faites une réclamation ou demandez un retour.</p>
+        <div className="row" style={{ gap: ".5rem" }}>
+          <Link className="btn secondary small" href={`/reclamations?commande=${commande.id}`}>Faire une réclamation</Link>
+          <Link className="btn secondary small" href={`/retours?commande=${commande.id}`}>Demander un retour</Link>
+        </div>
+      </div>
 
       {l && (
         <div className="card">

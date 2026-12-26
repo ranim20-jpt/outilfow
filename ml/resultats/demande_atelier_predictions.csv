@@ -1,0 +1,721 @@
+semaine_du,atelier,type_outil,jours_ouverture_prevus,chantiers_prevus,demandes_semaine_precedente,moyenne_4_semaines_precedentes,demandes_observees,prediction
+2026-05-04,Centre,Cle dynamometrique,5,11,6,8.0,8,8.12
+2026-05-04,Centre,Marteau perforateur,5,11,7,6.25,4,5.89
+2026-05-04,Centre,Meuleuse,5,11,16,8.5,10,10.85
+2026-05-04,Centre,Multimetre,5,11,7,9.5,6,7.41
+2026-05-04,Centre,Perceuse,5,11,11,13.75,12,13.9
+2026-05-04,Centre,Ponceuse,5,11,5,7.75,5,7.25
+2026-05-04,Centre,Scie sauteuse,5,11,4,8.5,11,6.82
+2026-05-04,Centre,Visseuse,5,11,17,13.5,18,19.3
+2026-05-04,Nord,Cle dynamometrique,5,8,5,5.25,5,5.44
+2026-05-04,Nord,Marteau perforateur,5,8,0,4.25,1,3.54
+2026-05-04,Nord,Meuleuse,5,8,5,6.5,8,6.67
+2026-05-04,Nord,Multimetre,5,8,3,6.5,4,4.56
+2026-05-04,Nord,Perceuse,5,8,6,7.25,5,8.19
+2026-05-04,Nord,Ponceuse,5,8,4,6.25,4,4.69
+2026-05-04,Nord,Scie sauteuse,5,8,3,3.5,4,4.15
+2026-05-04,Nord,Visseuse,5,8,10,11.25,12,14.51
+2026-05-04,Sud,Cle dynamometrique,5,6,5,4.5,8,5.34
+2026-05-04,Sud,Marteau perforateur,5,6,4,5.0,4,4.51
+2026-05-04,Sud,Meuleuse,5,6,9,11.25,4,7.56
+2026-05-04,Sud,Multimetre,5,6,2,3.75,1,4.21
+2026-05-04,Sud,Perceuse,5,6,10,12.5,9,10.8
+2026-05-04,Sud,Ponceuse,5,6,2,5.5,6,4.71
+2026-05-04,Sud,Scie sauteuse,5,6,5,6.75,8,5.27
+2026-05-04,Sud,Visseuse,5,6,18,19.0,10,15.73
+2026-05-11,Centre,Cle dynamometrique,5,10,8,7.25,5,9.34
+2026-05-11,Centre,Marteau perforateur,5,10,4,5.5,7,6.39
+2026-05-11,Centre,Meuleuse,5,10,10,8.75,7,10.45
+2026-05-11,Centre,Multimetre,5,10,6,9.75,3,7.93
+2026-05-11,Centre,Perceuse,5,10,12,11.0,14,14.58
+2026-05-11,Centre,Ponceuse,5,10,5,5.75,6,7.74
+2026-05-11,Centre,Scie sauteuse,5,10,11,6.0,7,8.68
+2026-05-11,Centre,Visseuse,5,10,18,16.0,18,18.82
+2026-05-11,Nord,Cle dynamometrique,5,6,5,5.25,2,5.03
+2026-05-11,Nord,Marteau perforateur,5,6,1,3.5,5,3.06
+2026-05-11,Nord,Meuleuse,5,6,8,5.25,9,6.72
+2026-05-11,Nord,Multimetre,5,6,4,5.5,6,4.62
+2026-05-11,Nord,Perceuse,5,6,5,6.0,4,6.82
+2026-05-11,Nord,Ponceuse,5,6,4,6.0,3,4.12
+2026-05-11,Nord,Scie sauteuse,5,6,4,3.5,2,3.99
+2026-05-11,Nord,Visseuse,5,6,12,11.5,17,11.45
+2026-05-11,Sud,Cle dynamometrique,5,7,8,4.75,13,6.22
+2026-05-11,Sud,Marteau perforateur,5,7,4,4.0,2,4.58
+2026-05-11,Sud,Meuleuse,5,7,4,7.75,9,7.23
+2026-05-11,Sud,Multimetre,5,7,1,2.5,7,4.5
+2026-05-11,Sud,Perceuse,5,7,9,12.0,11,11.49
+2026-05-11,Sud,Ponceuse,5,7,6,5.0,9,6.25
+2026-05-11,Sud,Scie sauteuse,5,7,8,7.5,7,7.37
+2026-05-11,Sud,Visseuse,5,7,10,17.5,10,14.22
+2026-05-18,Centre,Cle dynamometrique,3,11,5,6.0,6,6.34
+2026-05-18,Centre,Marteau perforateur,3,11,7,5.75,5,5.42
+2026-05-18,Centre,Meuleuse,3,11,7,10.25,7,8.14
+2026-05-18,Centre,Multimetre,3,11,3,7.0,5,5.53
+2026-05-18,Centre,Perceuse,3,11,14,10.25,10,12.6
+2026-05-18,Centre,Ponceuse,3,11,6,5.5,9,6.18
+2026-05-18,Centre,Scie sauteuse,3,11,7,6.5,4,6.83
+2026-05-18,Centre,Visseuse,3,11,18,17.5,12,16.19
+2026-05-18,Nord,Cle dynamometrique,5,9,2,4.5,4,4.72
+2026-05-18,Nord,Marteau perforateur,5,9,5,2.0,4,4.57
+2026-05-18,Nord,Meuleuse,5,9,9,6.0,5,7.77
+2026-05-18,Nord,Multimetre,5,9,6,5.5,8,5.87
+2026-05-18,Nord,Perceuse,5,9,4,5.5,6,8.32
+2026-05-18,Nord,Ponceuse,5,9,3,5.5,7,5.23
+2026-05-18,Nord,Scie sauteuse,5,9,2,2.75,2,4.24
+2026-05-18,Nord,Visseuse,5,9,17,13.0,17,17.17
+2026-05-18,Sud,Cle dynamometrique,5,5,13,7.5,6,6.93
+2026-05-18,Sud,Marteau perforateur,5,5,2,3.5,3,3.25
+2026-05-18,Sud,Meuleuse,5,5,9,7.75,6,6.69
+2026-05-18,Sud,Multimetre,5,5,7,3.25,5,5.19
+2026-05-18,Sud,Perceuse,5,5,11,11.0,8,9.43
+2026-05-18,Sud,Ponceuse,5,5,9,5.0,13,5.56
+2026-05-18,Sud,Scie sauteuse,5,5,7,7.5,5,5.6
+2026-05-18,Sud,Visseuse,5,5,10,16.75,6,10.66
+2026-05-25,Centre,Cle dynamometrique,5,6,6,6.25,12,6.61
+2026-05-25,Centre,Marteau perforateur,5,6,5,5.75,9,5.11
+2026-05-25,Centre,Meuleuse,5,6,7,10.0,9,8.25
+2026-05-25,Centre,Multimetre,5,6,5,5.25,5,6.23
+2026-05-25,Centre,Perceuse,5,6,10,11.75,12,11.05
+2026-05-25,Centre,Ponceuse,5,6,9,6.25,7,6.79
+2026-05-25,Centre,Scie sauteuse,5,6,4,6.5,7,5.61
+2026-05-25,Centre,Visseuse,5,6,12,16.25,14,13.73
+2026-05-25,Nord,Cle dynamometrique,5,4,4,4.0,5,4.1
+2026-05-25,Nord,Marteau perforateur,5,4,4,2.5,5,3.4
+2026-05-25,Nord,Meuleuse,5,4,5,6.75,6,5.72
+2026-05-25,Nord,Multimetre,5,4,8,5.25,4,5.09
+2026-05-25,Nord,Perceuse,5,4,6,5.25,10,7.1
+2026-05-25,Nord,Ponceuse,5,4,7,4.5,4,4.44
+2026-05-25,Nord,Scie sauteuse,5,4,2,2.75,4,2.67
+2026-05-25,Nord,Visseuse,5,4,17,14.0,10,10.45
+2026-05-25,Sud,Cle dynamometrique,5,5,6,8.0,9,6.08
+2026-05-25,Sud,Marteau perforateur,5,5,3,3.25,1,3.62
+2026-05-25,Sud,Meuleuse,5,5,6,7.0,5,6.22
+2026-05-25,Sud,Multimetre,5,5,5,3.75,7,4.89
+2026-05-25,Sud,Perceuse,5,5,8,9.5,10,7.99
+2026-05-25,Sud,Ponceuse,5,5,13,7.5,4,6.38
+2026-05-25,Sud,Scie sauteuse,5,5,5,6.25,1,5.07
+2026-05-25,Sud,Visseuse,5,5,6,11.0,11,9.67
+2026-06-01,Centre,Cle dynamometrique,5,7,12,7.75,6,9.1
+2026-06-01,Centre,Marteau perforateur,5,7,9,6.25,4,5.97
+2026-06-01,Centre,Meuleuse,5,7,9,8.25,13,9.77
+2026-06-01,Centre,Multimetre,5,7,5,4.75,3,6.42
+2026-06-01,Centre,Perceuse,5,7,12,12.0,15,13.27
+2026-06-01,Centre,Ponceuse,5,7,7,6.75,6,6.89
+2026-06-01,Centre,Scie sauteuse,5,7,7,7.25,8,6.77
+2026-06-01,Centre,Visseuse,5,7,14,15.5,18,14.69
+2026-06-01,Nord,Cle dynamometrique,3,5,5,4.0,2,3.92
+2026-06-01,Nord,Marteau perforateur,3,5,5,3.75,2,3.29
+2026-06-01,Nord,Meuleuse,3,5,6,7.0,0,5.2
+2026-06-01,Nord,Multimetre,3,5,4,5.5,4,3.63
+2026-06-01,Nord,Perceuse,3,5,10,6.25,4,6.49
+2026-06-01,Nord,Ponceuse,3,5,4,4.5,1,3.56
+2026-06-01,Nord,Scie sauteuse,3,5,4,3.0,3,3.32
+2026-06-01,Nord,Visseuse,3,5,10,14.0,8,7.22
+2026-06-01,Sud,Cle dynamometrique,5,5,9,9.0,1,6.01
+2026-06-01,Sud,Marteau perforateur,5,5,1,2.5,4,3.37
+2026-06-01,Sud,Meuleuse,5,5,5,6.0,11,6.05
+2026-06-01,Sud,Multimetre,5,5,7,5.0,5,5.42
+2026-06-01,Sud,Perceuse,5,5,10,9.5,11,8.47
+2026-06-01,Sud,Ponceuse,5,5,4,8.0,2,5.12
+2026-06-01,Sud,Scie sauteuse,5,5,1,5.25,4,4.45
+2026-06-01,Sud,Visseuse,5,5,11,9.25,16,9.33
+2026-06-08,Centre,Cle dynamometrique,5,8,6,7.25,11,7.43
+2026-06-08,Centre,Marteau perforateur,5,8,4,6.25,6,5.66
+2026-06-08,Centre,Meuleuse,5,8,13,9.0,7,10.57
+2026-06-08,Centre,Multimetre,5,8,3,4.0,3,5.94
+2026-06-08,Centre,Perceuse,5,8,15,12.75,16,14.18
+2026-06-08,Centre,Ponceuse,5,8,6,7.0,4,7.09
+2026-06-08,Centre,Scie sauteuse,5,8,8,6.5,9,7.96
+2026-06-08,Centre,Visseuse,5,8,18,15.5,22,18.03
+2026-06-08,Nord,Cle dynamometrique,5,4,2,3.25,3,3.13
+2026-06-08,Nord,Marteau perforateur,5,4,2,4.0,3,2.51
+2026-06-08,Nord,Meuleuse,5,4,0,5.0,5,5.35
+2026-06-08,Nord,Multimetre,5,4,4,5.5,0,4.64
+2026-06-08,Nord,Perceuse,5,4,4,6.0,6,6.32
+2026-06-08,Nord,Ponceuse,5,4,1,3.75,7,3.08
+2026-06-08,Nord,Scie sauteuse,5,4,3,2.75,4,3.38
+2026-06-08,Nord,Visseuse,5,4,8,13.0,7,8.65
+2026-06-08,Sud,Cle dynamometrique,5,6,1,7.25,9,5.23
+2026-06-08,Sud,Marteau perforateur,5,6,4,2.5,3,4.34
+2026-06-08,Sud,Meuleuse,5,6,11,7.75,7,8.04
+2026-06-08,Sud,Multimetre,5,6,5,6.0,5,5.24
+2026-06-08,Sud,Perceuse,5,6,11,10.0,6,10.3
+2026-06-08,Sud,Ponceuse,5,6,2,7.0,0,4.4
+2026-06-08,Sud,Scie sauteuse,5,6,4,4.25,1,4.65
+2026-06-08,Sud,Visseuse,5,6,16,10.75,9,12.92
+2026-06-15,Centre,Cle dynamometrique,5,8,11,8.75,9,8.88
+2026-06-15,Centre,Marteau perforateur,5,8,6,6.0,5,5.19
+2026-06-15,Centre,Meuleuse,5,8,7,9.0,8,8.64
+2026-06-15,Centre,Multimetre,5,8,3,4.0,5,5.94
+2026-06-15,Centre,Perceuse,5,8,16,13.25,19,14.03
+2026-06-15,Centre,Ponceuse,5,8,4,6.5,5,6.53
+2026-06-15,Centre,Scie sauteuse,5,8,9,7.0,2,7.78
+2026-06-15,Centre,Visseuse,5,8,22,16.5,18,17.82
+2026-06-15,Nord,Cle dynamometrique,5,3,3,3.5,1,3.37
+2026-06-15,Nord,Marteau perforateur,5,3,3,3.5,0,2.73
+2026-06-15,Nord,Meuleuse,5,3,5,4.0,8,4.86
+2026-06-15,Nord,Multimetre,5,3,0,4.0,2,2.58
+2026-06-15,Nord,Perceuse,5,3,6,6.5,9,6.09
+2026-06-15,Nord,Ponceuse,5,3,7,4.75,2,3.79
+2026-06-15,Nord,Scie sauteuse,5,3,4,3.25,4,3.13
+2026-06-15,Nord,Visseuse,5,3,7,10.5,4,7.38
+2026-06-15,Sud,Cle dynamometrique,5,7,9,6.25,9,7.09
+2026-06-15,Sud,Marteau perforateur,5,7,3,2.75,3,4.32
+2026-06-15,Sud,Meuleuse,5,7,7,7.25,3,7.38
+2026-06-15,Sud,Multimetre,5,7,5,5.5,4,5.8
+2026-06-15,Sud,Perceuse,5,7,6,8.75,10,9.07
+2026-06-15,Sud,Ponceuse,5,7,0,4.75,6,4.87
+2026-06-15,Sud,Scie sauteuse,5,7,1,2.75,4,4.69
+2026-06-15,Sud,Visseuse,5,7,9,10.5,11,12.16
+2026-06-22,Centre,Cle dynamometrique,5,6,9,9.5,6,7.3
+2026-06-22,Centre,Marteau perforateur,5,6,5,6.0,7,5.1
+2026-06-22,Centre,Meuleuse,5,6,8,9.25,9,7.98
+2026-06-22,Centre,Multimetre,5,6,5,4.0,6,5.9
+2026-06-22,Centre,Perceuse,5,6,19,15.5,14,12.43
+2026-06-22,Centre,Ponceuse,5,6,5,5.5,8,6.16
+2026-06-22,Centre,Scie sauteuse,5,6,2,6.5,4,5.46
+2026-06-22,Centre,Visseuse,5,6,18,18.0,19,17.26
+2026-06-22,Nord,Cle dynamometrique,5,2,1,2.75,1,3.04
+2026-06-22,Nord,Marteau perforateur,5,2,0,2.5,1,1.99
+2026-06-22,Nord,Meuleuse,5,2,8,4.75,8,5.17
+2026-06-22,Nord,Multimetre,5,2,2,2.5,0,2.51
+2026-06-22,Nord,Perceuse,5,2,9,7.25,7,5.89
+2026-06-22,Nord,Ponceuse,5,2,2,3.5,2,2.46
+2026-06-22,Nord,Scie sauteuse,5,2,4,3.75,6,3.05
+2026-06-22,Nord,Visseuse,5,2,4,7.25,5,5.02
+2026-06-22,Sud,Cle dynamometrique,5,3,9,7.0,3,5.02
+2026-06-22,Sud,Marteau perforateur,5,3,3,2.75,2,3.05
+2026-06-22,Sud,Meuleuse,5,3,3,6.5,2,4.88
+2026-06-22,Sud,Multimetre,5,3,4,5.25,4,4.13
+2026-06-22,Sud,Perceuse,5,3,10,9.25,6,7.71
+2026-06-22,Sud,Ponceuse,5,3,6,3.0,2,4.0
+2026-06-22,Sud,Scie sauteuse,5,3,4,2.5,4,3.43
+2026-06-22,Sud,Visseuse,5,3,11,11.75,7,9.99
+2026-06-29,Centre,Cle dynamometrique,5,1,6,8.0,5,5.29
+2026-06-29,Centre,Marteau perforateur,5,1,7,5.5,1,3.26
+2026-06-29,Centre,Meuleuse,5,1,9,9.25,6,6.7
+2026-06-29,Centre,Multimetre,5,1,6,4.25,1,4.22
+2026-06-29,Centre,Perceuse,5,1,14,16.0,9,8.96
+2026-06-29,Centre,Ponceuse,5,1,8,5.75,1,4.79
+2026-06-29,Centre,Scie sauteuse,5,1,4,5.75,2,3.84
+2026-06-29,Centre,Visseuse,5,1,19,19.25,12,12.51
+2026-06-29,Nord,Cle dynamometrique,5,3,1,1.75,5,3.12
+2026-06-29,Nord,Marteau perforateur,5,3,1,1.5,3,2.16
+2026-06-29,Nord,Meuleuse,5,3,8,5.25,4,5.99
+2026-06-29,Nord,Multimetre,5,3,0,1.5,0,2.58
+2026-06-29,Nord,Perceuse,5,3,7,6.5,10,6.09
+2026-06-29,Nord,Ponceuse,5,3,2,3.0,4,2.55
+2026-06-29,Nord,Scie sauteuse,5,3,6,4.25,3,3.63
+2026-06-29,Nord,Visseuse,5,3,5,6.0,5,7.7
+2026-06-29,Sud,Cle dynamometrique,5,8,3,5.5,4,5.89
+2026-06-29,Sud,Marteau perforateur,5,8,2,3.0,3,4.08
+2026-06-29,Sud,Meuleuse,5,8,2,5.75,7,6.57
+2026-06-29,Sud,Multimetre,5,8,4,4.5,6,5.41
+2026-06-29,Sud,Perceuse,5,8,6,8.25,16,9.91
+2026-06-29,Sud,Ponceuse,5,8,2,2.5,3,4.62
+2026-06-29,Sud,Scie sauteuse,5,8,4,3.25,5,5.33
+2026-06-29,Sud,Visseuse,5,8,7,10.75,10,15.07
+2026-07-06,Centre,Cle dynamometrique,5,4,5,7.75,8,6.27
+2026-07-06,Centre,Marteau perforateur,5,4,1,4.75,5,3.15
+2026-07-06,Centre,Meuleuse,5,4,6,7.5,8,7.27
+2026-07-06,Centre,Multimetre,5,4,1,3.75,2,4.06
+2026-07-06,Centre,Perceuse,5,4,9,14.5,11,7.51
+2026-07-06,Centre,Ponceuse,5,4,1,4.5,1,4.03
+2026-07-06,Centre,Scie sauteuse,5,4,2,4.25,3,4.13
+2026-07-06,Centre,Visseuse,5,4,12,17.75,13,12.92
+2026-07-06,Nord,Cle dynamometrique,4,0,5,2.5,2,3.29
+2026-07-06,Nord,Marteau perforateur,4,0,3,1.75,1,2.53
+2026-07-06,Nord,Meuleuse,4,0,4,6.25,2,3.48
+2026-07-06,Nord,Multimetre,4,0,0,0.5,1,2.49
+2026-07-06,Nord,Perceuse,4,0,10,8.0,1,4.15
+2026-07-06,Nord,Ponceuse,4,0,4,3.75,0,2.86
+2026-07-06,Nord,Scie sauteuse,4,0,3,4.25,3,2.16
+2026-07-06,Nord,Visseuse,4,0,5,5.25,5,4.66
+2026-07-06,Sud,Cle dynamometrique,5,8,4,6.25,5,6.14
+2026-07-06,Sud,Marteau perforateur,5,8,3,2.75,6,4.44
+2026-07-06,Sud,Meuleuse,5,8,7,4.75,5,7.56
+2026-07-06,Sud,Multimetre,5,8,6,4.75,8,5.81
+2026-07-06,Sud,Perceuse,5,8,16,9.5,6,11.17
+2026-07-06,Sud,Ponceuse,5,8,3,2.75,2,5.21
+2026-07-06,Sud,Scie sauteuse,5,8,5,3.5,4,5.63
+2026-07-06,Sud,Visseuse,5,8,10,9.25,15,11.73
+2026-07-13,Centre,Cle dynamometrique,5,11,8,7.0,7,9.02
+2026-07-13,Centre,Marteau perforateur,5,11,5,4.5,5,6.08
+2026-07-13,Centre,Meuleuse,5,11,8,7.75,12,9.92
+2026-07-13,Centre,Multimetre,5,11,2,3.5,6,6.43
+2026-07-13,Centre,Perceuse,5,11,11,13.25,17,14.62
+2026-07-13,Centre,Ponceuse,5,11,1,3.75,9,6.04
+2026-07-13,Centre,Scie sauteuse,5,11,3,2.75,11,6.25
+2026-07-13,Centre,Visseuse,5,11,13,15.5,25,17.68
+2026-07-13,Nord,Cle dynamometrique,5,4,2,2.25,2,3.35
+2026-07-13,Nord,Marteau perforateur,5,4,1,1.25,0,2.54
+2026-07-13,Nord,Meuleuse,5,4,2,5.5,5,5.33
+2026-07-13,Nord,Multimetre,5,4,1,0.75,0,3.11
+2026-07-13,Nord,Perceuse,5,4,1,6.75,10,5.93
+2026-07-13,Nord,Ponceuse,5,4,0,2.0,3,3.08
+2026-07-13,Nord,Scie sauteuse,5,4,3,4.0,2,3.39
+2026-07-13,Nord,Visseuse,5,4,5,4.75,10,7.95
+2026-07-13,Sud,Cle dynamometrique,5,2,5,5.25,4,3.75
+2026-07-13,Sud,Marteau perforateur,5,2,6,3.5,2,3.52
+2026-07-13,Sud,Meuleuse,5,2,5,4.25,3,4.53
+2026-07-13,Sud,Multimetre,5,2,8,5.5,2,4.47
+2026-07-13,Sud,Perceuse,5,2,6,9.5,7,5.74
+2026-07-13,Sud,Ponceuse,5,2,2,3.25,3,2.58
+2026-07-13,Sud,Scie sauteuse,5,2,4,4.25,5,3.28
+2026-07-13,Sud,Visseuse,5,2,15,10.75,8,8.91
+2026-07-20,Centre,Cle dynamometrique,4,6,7,6.5,8,5.57
+2026-07-20,Centre,Marteau perforateur,4,6,5,4.5,4,4.71
+2026-07-20,Centre,Meuleuse,4,6,12,8.75,10,8.05
+2026-07-20,Centre,Multimetre,4,6,6,3.75,8,5.42
+2026-07-20,Centre,Perceuse,4,6,17,12.75,13,11.41
+2026-07-20,Centre,Ponceuse,4,6,9,4.75,9,5.24
+2026-07-20,Centre,Scie sauteuse,4,6,11,5.0,2,6.49
+2026-07-20,Centre,Visseuse,4,6,25,17.25,11,11.89
+2026-07-20,Nord,Cle dynamometrique,5,0,2,2.5,4,2.95
+2026-07-20,Nord,Marteau perforateur,5,0,0,1.25,0,2.06
+2026-07-20,Nord,Meuleuse,5,0,5,4.75,1,4.01
+2026-07-20,Nord,Multimetre,5,0,0,0.25,10,2.64
+2026-07-20,Nord,Perceuse,5,0,10,7.0,4,4.76
+2026-07-20,Nord,Ponceuse,5,0,3,2.25,1,3.14
+2026-07-20,Nord,Scie sauteuse,5,0,2,3.5,4,1.94
+2026-07-20,Nord,Visseuse,5,0,10,6.25,3,6.49
+2026-07-20,Sud,Cle dynamometrique,4,4,4,4.0,5,3.65
+2026-07-20,Sud,Marteau perforateur,4,4,2,3.25,13,2.46
+2026-07-20,Sud,Meuleuse,4,4,3,4.25,6,4.27
+2026-07-20,Sud,Multimetre,4,4,2,5.0,3,3.71
+2026-07-20,Sud,Perceuse,4,4,7,8.75,4,6.14
+2026-07-20,Sud,Ponceuse,4,4,3,2.5,3,3.46
+2026-07-20,Sud,Scie sauteuse,4,4,5,4.5,2,3.73
+2026-07-20,Sud,Visseuse,4,4,8,10.0,10,7.64
+2026-07-27,Centre,Cle dynamometrique,5,6,8,7.0,6,6.9
+2026-07-27,Centre,Marteau perforateur,5,6,4,3.75,1,4.96
+2026-07-27,Centre,Meuleuse,5,6,10,9.0,7,8.7
+2026-07-27,Centre,Multimetre,5,6,8,4.25,16,6.35
+2026-07-27,Centre,Perceuse,5,6,13,12.5,7,12.48
+2026-07-27,Centre,Ponceuse,5,6,9,5.0,17,6.79
+2026-07-27,Centre,Scie sauteuse,5,6,2,4.5,4,5.08
+2026-07-27,Centre,Visseuse,5,6,11,15.25,12,13.36
+2026-07-27,Nord,Cle dynamometrique,5,4,4,3.25,4,4.12
+2026-07-27,Nord,Marteau perforateur,5,4,0,1.0,3,2.47
+2026-07-27,Nord,Meuleuse,5,4,1,3.0,4,4.32
+2026-07-27,Nord,Multimetre,5,4,10,2.75,4,5.09
+2026-07-27,Nord,Perceuse,5,4,4,6.25,6,6.33
+2026-07-27,Nord,Ponceuse,5,4,1,2.0,3,3.15
+2026-07-27,Nord,Scie sauteuse,5,4,4,3.0,1,3.67
+2026-07-27,Nord,Visseuse,5,4,3,5.75,5,8.41
+2026-07-27,Sud,Cle dynamometrique,5,3,5,4.5,6,3.78
+2026-07-27,Sud,Marteau perforateur,5,3,13,6.0,5,4.5
+2026-07-27,Sud,Meuleuse,5,3,6,5.25,8,5.47
+2026-07-27,Sud,Multimetre,5,3,3,4.75,1,3.38
+2026-07-27,Sud,Perceuse,5,3,4,8.25,4,6.98
+2026-07-27,Sud,Ponceuse,5,3,3,2.75,5,3.56
+2026-07-27,Sud,Scie sauteuse,5,3,2,4.0,2,2.54
+2026-07-27,Sud,Visseuse,5,3,10,10.75,12,9.57
+2026-08-03,Centre,Cle dynamometrique,5,7,6,7.25,8,7.21
+2026-08-03,Centre,Marteau perforateur,5,7,1,3.75,6,4.6
+2026-08-03,Centre,Meuleuse,5,7,7,9.25,10,8.43
+2026-08-03,Centre,Multimetre,5,7,16,8.0,12,9.87
+2026-08-03,Centre,Perceuse,5,7,7,12.0,5,11.12
+2026-08-03,Centre,Ponceuse,5,7,17,9.0,6,9.55
+2026-08-03,Centre,Scie sauteuse,5,7,4,5.0,6,6.22
+2026-08-03,Centre,Visseuse,5,7,12,15.25,7,14.14
+2026-08-03,Nord,Cle dynamometrique,5,3,4,3.0,3,3.65
+2026-08-03,Nord,Marteau perforateur,5,3,3,1.0,7,2.8
+2026-08-03,Nord,Meuleuse,5,3,4,3.0,2,4.64
+2026-08-03,Nord,Multimetre,5,3,4,3.75,4,3.39
+2026-08-03,Nord,Perceuse,5,3,6,5.25,8,6.17
+2026-08-03,Nord,Ponceuse,5,3,3,1.75,1,3.26
+2026-08-03,Nord,Scie sauteuse,5,3,1,2.5,2,2.43
+2026-08-03,Nord,Visseuse,5,3,5,5.75,10,7.71
+2026-08-03,Sud,Cle dynamometrique,5,4,6,5.0,5,5.65
+2026-08-03,Sud,Marteau perforateur,5,4,5,6.5,2,4.21
+2026-08-03,Sud,Meuleuse,5,4,8,5.5,5,6.45
+2026-08-03,Sud,Multimetre,5,4,1,3.5,3,3.57
+2026-08-03,Sud,Perceuse,5,4,4,5.25,3,7.44
+2026-08-03,Sud,Ponceuse,5,4,5,3.25,4,4.56
+2026-08-03,Sud,Scie sauteuse,5,4,2,3.25,5,3.22
+2026-08-03,Sud,Visseuse,5,4,12,11.25,17,10.67
+2026-08-10,Centre,Cle dynamometrique,5,5,8,7.25,6,6.62
+2026-08-10,Centre,Marteau perforateur,5,5,6,4.0,6,5.08
+2026-08-10,Centre,Meuleuse,5,5,10,9.75,5,8.03
+2026-08-10,Centre,Multimetre,5,5,12,10.5,8,8.21
+2026-08-10,Centre,Perceuse,5,5,5,10.5,13,8.55
+2026-08-10,Centre,Ponceuse,5,5,6,10.25,9,5.88
+2026-08-10,Centre,Scie sauteuse,5,5,6,5.75,6,6.09
+2026-08-10,Centre,Visseuse,5,5,7,13.75,15,9.8
+2026-08-10,Nord,Cle dynamometrique,5,0,3,3.25,4,2.81
+2026-08-10,Nord,Marteau perforateur,5,0,7,2.5,5,3.02
+2026-08-10,Nord,Meuleuse,5,0,2,3.0,0,3.25
+2026-08-10,Nord,Multimetre,5,0,4,4.5,2,2.56
+2026-08-10,Nord,Perceuse,5,0,8,7.0,2,4.94
+2026-08-10,Nord,Ponceuse,5,0,1,2.0,2,2.69
+2026-08-10,Nord,Scie sauteuse,5,0,2,2.25,3,2.33
+2026-08-10,Nord,Visseuse,5,0,10,7.0,8,5.98
+2026-08-10,Sud,Cle dynamometrique,5,4,5,5.0,3,5.42
+2026-08-10,Sud,Marteau perforateur,5,4,2,5.5,3,3.63
+2026-08-10,Sud,Meuleuse,5,4,5,5.5,4,6.14
+2026-08-10,Sud,Multimetre,5,4,3,2.25,4,4.18
+2026-08-10,Sud,Perceuse,5,4,3,4.5,6,6.34
+2026-08-10,Sud,Ponceuse,5,4,4,3.75,8,4.4
+2026-08-10,Sud,Scie sauteuse,5,4,5,3.5,5,4.45
+2026-08-10,Sud,Visseuse,5,4,17,11.75,12,11.35
+2026-08-17,Centre,Cle dynamometrique,5,5,6,7.0,3,6.37
+2026-08-17,Centre,Marteau perforateur,5,5,6,4.25,5,4.93
+2026-08-17,Centre,Meuleuse,5,5,5,8.0,5,7.13
+2026-08-17,Centre,Multimetre,5,5,8,11.0,1,6.99
+2026-08-17,Centre,Perceuse,5,5,13,9.5,15,9.22
+2026-08-17,Centre,Ponceuse,5,5,9,10.25,7,5.97
+2026-08-17,Centre,Scie sauteuse,5,5,6,4.5,9,5.87
+2026-08-17,Centre,Visseuse,5,5,15,11.25,13,12.34
+2026-08-17,Nord,Cle dynamometrique,5,1,4,3.75,3,3.19
+2026-08-17,Nord,Marteau perforateur,5,1,5,3.75,1,2.86
+2026-08-17,Nord,Meuleuse,5,1,0,1.75,2,3.53
+2026-08-17,Nord,Multimetre,5,1,2,5.0,0,2.86
+2026-08-17,Nord,Perceuse,5,1,2,5.0,4,4.34
+2026-08-17,Nord,Ponceuse,5,1,2,1.75,2,2.52
+2026-08-17,Nord,Scie sauteuse,5,1,3,2.5,2,2.81
+2026-08-17,Nord,Visseuse,5,1,8,6.5,4,7.33
+2026-08-17,Sud,Cle dynamometrique,5,1,3,4.75,2,3.02
+2026-08-17,Sud,Marteau perforateur,5,1,3,5.75,6,2.63
+2026-08-17,Sud,Meuleuse,5,1,4,5.75,4,4.34
+2026-08-17,Sud,Multimetre,5,1,4,2.75,2,3.36
+2026-08-17,Sud,Perceuse,5,1,6,4.25,4,4.87
+2026-08-17,Sud,Ponceuse,5,1,8,5.0,2,4.36
+2026-08-17,Sud,Scie sauteuse,5,1,5,3.5,4,3.25
+2026-08-17,Sud,Visseuse,5,1,12,12.75,6,9.04
+2026-08-24,Centre,Cle dynamometrique,4,6,3,5.75,7,5.01
+2026-08-24,Centre,Marteau perforateur,4,6,5,4.5,7,4.66
+2026-08-24,Centre,Meuleuse,4,6,5,6.75,12,6.07
+2026-08-24,Centre,Multimetre,4,6,1,9.25,1,4.74
+2026-08-24,Centre,Perceuse,4,6,15,10.0,7,10.37
+2026-08-24,Centre,Ponceuse,4,6,7,9.75,5,4.57
+2026-08-24,Centre,Scie sauteuse,4,6,9,6.25,7,5.68
+2026-08-24,Centre,Visseuse,4,6,13,11.75,11,11.63
+2026-08-24,Nord,Cle dynamometrique,5,1,3,3.5,2,2.97
+2026-08-24,Nord,Marteau perforateur,5,1,1,4.0,1,1.95
+2026-08-24,Nord,Meuleuse,5,1,2,2.0,4,3.54
+2026-08-24,Nord,Multimetre,5,1,0,2.5,0,2.5
+2026-08-24,Nord,Perceuse,5,1,4,5.0,5,4.79
+2026-08-24,Nord,Ponceuse,5,1,2,2.0,3,2.52
+2026-08-24,Nord,Scie sauteuse,5,1,2,2.0,1,2.19
+2026-08-24,Nord,Visseuse,5,1,4,6.75,1,5.85
+2026-08-24,Sud,Cle dynamometrique,5,0,2,4.0,0,2.42
+2026-08-24,Sud,Marteau perforateur,5,0,6,4.0,0,3.11
+2026-08-24,Sud,Meuleuse,5,0,4,5.25,1,3.78
+2026-08-24,Sud,Multimetre,5,0,2,2.5,3,2.83
+2026-08-24,Sud,Perceuse,5,0,4,4.25,3,3.96
+2026-08-24,Sud,Ponceuse,5,0,2,4.75,3,1.82
+2026-08-24,Sud,Scie sauteuse,5,0,4,4.0,2,2.94
+2026-08-24,Sud,Visseuse,5,0,6,11.75,5,7.01
+2026-08-31,Centre,Cle dynamometrique,4,3,7,6.0,3,4.55
+2026-08-31,Centre,Marteau perforateur,4,3,7,6.0,4,3.67
+2026-08-31,Centre,Meuleuse,4,3,12,8.0,7,7.43
+2026-08-31,Centre,Multimetre,4,3,1,5.5,1,3.69
+2026-08-31,Centre,Perceuse,4,3,7,10.0,10,7.11
+2026-08-31,Centre,Ponceuse,4,3,5,6.75,3,3.81
+2026-08-31,Centre,Scie sauteuse,4,3,7,7.0,4,4.58
+2026-08-31,Centre,Visseuse,4,3,11,11.5,8,9.83
+2026-08-31,Nord,Cle dynamometrique,5,3,2,3.0,14,2.81
+2026-08-31,Nord,Marteau perforateur,5,3,1,3.5,4,2.14
+2026-08-31,Nord,Meuleuse,5,3,4,2.0,4,4.55
+2026-08-31,Nord,Multimetre,5,3,0,1.5,4,2.65
+2026-08-31,Nord,Perceuse,5,3,5,4.75,2,5.07
+2026-08-31,Nord,Ponceuse,5,3,3,2.0,3,3.26
+2026-08-31,Nord,Scie sauteuse,5,3,1,2.0,0,2.42
+2026-08-31,Nord,Visseuse,5,3,1,5.75,4,7.32
+2026-08-31,Sud,Cle dynamometrique,5,5,0,2.5,3,4.6
+2026-08-31,Sud,Marteau perforateur,5,5,0,2.75,11,3.25
+2026-08-31,Sud,Meuleuse,5,5,1,3.5,5,5.3
+2026-08-31,Sud,Multimetre,5,5,3,3.0,3,4.44
+2026-08-31,Sud,Perceuse,5,5,3,4.0,5,6.68
+2026-08-31,Sud,Ponceuse,5,5,3,4.25,4,4.48
+2026-08-31,Sud,Scie sauteuse,5,5,2,4.0,2,3.85
+2026-08-31,Sud,Visseuse,5,5,5,10.0,10,9.33
+2026-09-07,Centre,Cle dynamometrique,5,2,3,4.75,4,3.96
+2026-09-07,Centre,Marteau perforateur,5,2,4,5.5,2,3.44
+2026-09-07,Centre,Meuleuse,5,2,7,7.25,10,5.54
+2026-09-07,Centre,Multimetre,5,2,1,2.75,6,3.53
+2026-09-07,Centre,Perceuse,5,2,10,11.25,15,8.24
+2026-09-07,Centre,Ponceuse,5,2,3,6.0,6,3.65
+2026-09-07,Centre,Scie sauteuse,5,2,4,6.5,2,4.09
+2026-09-07,Centre,Visseuse,5,2,8,11.75,14,9.93
+2026-09-07,Nord,Cle dynamometrique,5,3,14,5.75,8,5.3
+2026-09-07,Nord,Marteau perforateur,5,3,4,2.75,5,3.01
+2026-09-07,Nord,Meuleuse,5,3,4,2.5,8,4.56
+2026-09-07,Nord,Multimetre,5,3,4,1.5,14,3.43
+2026-09-07,Nord,Perceuse,5,3,2,3.25,6,4.17
+2026-09-07,Nord,Ponceuse,5,3,3,2.5,3,3.27
+2026-09-07,Nord,Scie sauteuse,5,3,0,1.5,3,2.35
+2026-09-07,Nord,Visseuse,5,3,4,4.25,6,6.47
+2026-09-07,Sud,Cle dynamometrique,4,0,3,2.0,2,3.48
+2026-09-07,Sud,Marteau perforateur,4,0,11,5.0,1,2.8
+2026-09-07,Sud,Meuleuse,4,0,5,3.5,6,3.95
+2026-09-07,Sud,Multimetre,4,0,3,3.0,2,2.9
+2026-09-07,Sud,Perceuse,4,0,5,4.5,3,3.34
+2026-09-07,Sud,Ponceuse,4,0,4,4.25,1,2.6
+2026-09-07,Sud,Scie sauteuse,4,0,2,3.25,0,2.13
+2026-09-07,Sud,Visseuse,4,0,10,8.25,4,5.37
+2026-09-14,Centre,Cle dynamometrique,5,2,4,4.25,3,4.31
+2026-09-14,Centre,Marteau perforateur,5,2,2,4.5,1,2.96
+2026-09-14,Centre,Meuleuse,5,2,10,8.5,9,7.13
+2026-09-14,Centre,Multimetre,5,2,6,2.25,3,4.7
+2026-09-14,Centre,Perceuse,5,2,15,11.75,9,9.57
+2026-09-14,Centre,Ponceuse,5,2,6,5.25,3,4.56
+2026-09-14,Centre,Scie sauteuse,5,2,2,5.5,5,3.89
+2026-09-14,Centre,Visseuse,5,2,14,11.5,9,11.19
+2026-09-14,Nord,Cle dynamometrique,4,3,8,6.75,3,4.07
+2026-09-14,Nord,Marteau perforateur,4,3,5,2.75,2,2.74
+2026-09-14,Nord,Meuleuse,4,3,8,4.5,5,4.55
+2026-09-14,Nord,Multimetre,4,3,14,4.5,5,4.25
+2026-09-14,Nord,Perceuse,4,3,6,4.25,2,4.35
+2026-09-14,Nord,Ponceuse,4,3,3,2.75,2,2.83
+2026-09-14,Nord,Scie sauteuse,4,3,3,1.5,10,2.62
+2026-09-14,Nord,Visseuse,4,3,6,3.75,11,5.69
+2026-09-14,Sud,Cle dynamometrique,5,6,2,1.75,5,4.66
+2026-09-14,Sud,Marteau perforateur,5,6,1,4.5,3,3.72
+2026-09-14,Sud,Meuleuse,5,6,6,4.0,11,6.88
+2026-09-14,Sud,Multimetre,5,6,2,2.5,4,4.32
+2026-09-14,Sud,Perceuse,5,6,3,3.75,8,7.08
+2026-09-14,Sud,Ponceuse,5,6,1,2.5,5,4.47
+2026-09-14,Sud,Scie sauteuse,5,6,0,2.0,2,4.03
+2026-09-14,Sud,Visseuse,5,6,4,6.25,9,10.35
+2026-09-21,Centre,Cle dynamometrique,5,0,3,4.25,0,3.38
+2026-09-21,Centre,Marteau perforateur,5,0,1,3.5,2,2.56
+2026-09-21,Centre,Meuleuse,5,0,9,9.5,6,6.15
+2026-09-21,Centre,Multimetre,5,0,3,2.75,0,3.75
+2026-09-21,Centre,Perceuse,5,0,9,10.25,5,7.51
+2026-09-21,Centre,Ponceuse,5,0,3,4.25,2,3.26
+2026-09-21,Centre,Scie sauteuse,5,0,5,4.5,4,3.47
+2026-09-21,Centre,Visseuse,5,0,9,10.5,8,9.09
+2026-09-21,Nord,Cle dynamometrique,5,0,3,6.75,0,2.76
+2026-09-21,Nord,Marteau perforateur,5,0,2,3.0,3,1.72
+2026-09-21,Nord,Meuleuse,5,0,5,5.25,2,4.0
+2026-09-21,Nord,Multimetre,5,0,5,5.75,1,2.72
+2026-09-21,Nord,Perceuse,5,0,2,3.75,2,3.43
+2026-09-21,Nord,Ponceuse,5,0,2,2.75,2,2.32
+2026-09-21,Nord,Scie sauteuse,5,0,10,3.5,4,3.02
+2026-09-21,Nord,Visseuse,5,0,11,5.5,3,6.01
+2026-09-21,Sud,Cle dynamometrique,5,5,5,2.5,5,5.17
+2026-09-21,Sud,Marteau perforateur,5,5,3,3.75,5,3.72
+2026-09-21,Sud,Meuleuse,5,5,11,5.75,6,7.0
+2026-09-21,Sud,Multimetre,5,5,4,3.0,7,4.75
+2026-09-21,Sud,Perceuse,5,5,8,4.75,10,7.64
+2026-09-21,Sud,Ponceuse,5,5,5,3.25,5,4.95
+2026-09-21,Sud,Scie sauteuse,5,5,2,1.5,4,3.96
+2026-09-21,Sud,Visseuse,5,5,9,7.0,9,9.96
+2026-09-28,Centre,Cle dynamometrique,5,5,0,2.5,8,5.15
+2026-09-28,Centre,Marteau perforateur,5,5,2,2.25,4,4.33
+2026-09-28,Centre,Meuleuse,5,5,6,8.0,6,7.45
+2026-09-28,Centre,Multimetre,5,5,0,2.5,4,4.88
+2026-09-28,Centre,Perceuse,5,5,5,9.75,4,8.08
+2026-09-28,Centre,Ponceuse,5,5,2,3.5,4,5.17
+2026-09-28,Centre,Scie sauteuse,5,5,4,3.75,7,5.28
+2026-09-28,Centre,Visseuse,5,5,8,9.75,6,10.04
+2026-09-28,Nord,Cle dynamometrique,5,0,0,6.25,1,2.88
+2026-09-28,Nord,Marteau perforateur,5,0,3,3.5,2,2.28
+2026-09-28,Nord,Meuleuse,5,0,2,4.75,4,2.89
+2026-09-28,Nord,Multimetre,5,0,1,6.0,1,2.4
+2026-09-28,Nord,Perceuse,5,0,2,3.0,0,3.43
+2026-09-28,Nord,Ponceuse,5,0,2,2.5,0,2.66
+2026-09-28,Nord,Scie sauteuse,5,0,4,4.25,3,2.29
+2026-09-28,Nord,Visseuse,5,0,3,6.0,6,4.97
+2026-09-28,Sud,Cle dynamometrique,5,4,5,3.75,4,4.71
+2026-09-28,Sud,Marteau perforateur,5,4,5,5.0,3,4.27
+2026-09-28,Sud,Meuleuse,5,4,6,7.0,3,6.24
+2026-09-28,Sud,Multimetre,5,4,7,4.0,1,4.82
+2026-09-28,Sud,Perceuse,5,4,10,6.5,9,8.58
+2026-09-28,Sud,Ponceuse,5,4,5,3.75,10,4.56
+2026-09-28,Sud,Scie sauteuse,5,4,4,2.0,2,4.16
+2026-09-28,Sud,Visseuse,5,4,9,8.0,7,9.15
+2026-10-05,Centre,Cle dynamometrique,4,5,8,3.75,2,5.43
+2026-10-05,Centre,Marteau perforateur,4,5,4,2.25,1,4.26
+2026-10-05,Centre,Meuleuse,4,5,6,7.75,6,6.32
+2026-10-05,Centre,Multimetre,4,5,4,3.25,4,4.65
+2026-10-05,Centre,Perceuse,4,5,4,8.25,3,7.04
+2026-10-05,Centre,Ponceuse,4,5,4,3.75,5,4.54
+2026-10-05,Centre,Scie sauteuse,4,5,7,4.5,4,5.18
+2026-10-05,Centre,Visseuse,4,5,6,9.25,7,7.45
+2026-10-05,Nord,Cle dynamometrique,5,3,1,3.0,3,3.12
+2026-10-05,Nord,Marteau perforateur,5,3,2,3.0,2,2.05
+2026-10-05,Nord,Meuleuse,5,3,4,4.75,2,4.61
+2026-10-05,Nord,Multimetre,5,3,1,5.25,4,3.65
+2026-10-05,Nord,Perceuse,5,3,0,2.5,5,4.28
+2026-10-05,Nord,Ponceuse,5,3,0,1.75,2,2.69
+2026-10-05,Nord,Scie sauteuse,5,3,3,5.0,2,3.6
+2026-10-05,Nord,Visseuse,5,3,6,6.5,9,7.44
+2026-10-05,Sud,Cle dynamometrique,5,3,4,4.0,3,3.78
+2026-10-05,Sud,Marteau perforateur,5,3,3,3.0,1,2.96
+2026-10-05,Sud,Meuleuse,5,3,3,6.5,5,4.94
+2026-10-05,Sud,Multimetre,5,3,1,3.5,3,2.96
+2026-10-05,Sud,Perceuse,5,3,9,7.5,11,7.61
+2026-10-05,Sud,Ponceuse,5,3,10,5.25,8,5.38
+2026-10-05,Sud,Scie sauteuse,5,3,2,2.0,3,2.82
+2026-10-05,Sud,Visseuse,5,3,7,7.25,12,7.98
+2026-10-12,Centre,Cle dynamometrique,5,4,2,3.25,7,4.58
+2026-10-12,Centre,Marteau perforateur,5,4,1,2.0,5,3.36
+2026-10-12,Centre,Meuleuse,5,4,6,6.75,0,6.93
+2026-10-12,Centre,Multimetre,5,4,4,2.75,3,5.0
+2026-10-12,Centre,Perceuse,5,4,3,5.25,7,7.88
+2026-10-12,Centre,Ponceuse,5,4,5,3.5,2,5.12
+2026-10-12,Centre,Scie sauteuse,5,4,4,5.0,2,5.46
+2026-10-12,Centre,Visseuse,5,4,7,7.5,5,9.47
+2026-10-12,Nord,Cle dynamometrique,5,4,3,1.75,7,3.95
+2026-10-12,Nord,Marteau perforateur,5,4,2,2.25,0,2.55
+2026-10-12,Nord,Meuleuse,5,4,2,3.25,5,3.95
+2026-10-12,Nord,Multimetre,5,4,4,2.75,3,3.98
+2026-10-12,Nord,Perceuse,5,4,5,2.25,9,5.87
+2026-10-12,Nord,Ponceuse,5,4,2,1.5,4,3.09
+2026-10-12,Nord,Scie sauteuse,5,4,2,4.75,3,2.7
+2026-10-12,Nord,Visseuse,5,4,9,7.25,1,8.31
+2026-10-12,Sud,Cle dynamometrique,5,2,3,4.25,0,3.29
+2026-10-12,Sud,Marteau perforateur,5,2,1,3.0,3,2.08
+2026-10-12,Sud,Meuleuse,5,2,5,6.25,5,4.48
+2026-10-12,Sud,Multimetre,5,2,3,3.75,1,3.16
+2026-10-12,Sud,Perceuse,5,2,11,9.5,0,6.38
+2026-10-12,Sud,Ponceuse,5,2,8,7.0,2,4.0
+2026-10-12,Sud,Scie sauteuse,5,2,3,2.75,3,3.06
+2026-10-12,Sud,Visseuse,5,2,12,9.25,12,7.3
+2026-10-19,Centre,Cle dynamometrique,5,4,7,4.25,8,5.5
+2026-10-19,Centre,Marteau perforateur,5,4,5,3.0,5,4.25
+2026-10-19,Centre,Meuleuse,5,4,0,4.5,5,4.89
+2026-10-19,Centre,Multimetre,5,4,3,2.75,5,4.76
+2026-10-19,Centre,Perceuse,5,4,7,4.75,8,7.67
+2026-10-19,Centre,Ponceuse,5,4,2,3.25,6,4.34
+2026-10-19,Centre,Scie sauteuse,5,4,2,4.25,5,4.12
+2026-10-19,Centre,Visseuse,5,4,5,6.5,10,9.51
+2026-10-19,Nord,Cle dynamometrique,5,0,7,2.75,1,2.95
+2026-10-19,Nord,Marteau perforateur,5,0,0,1.75,0,1.77
+2026-10-19,Nord,Meuleuse,5,0,5,3.25,6,3.69
+2026-10-19,Nord,Multimetre,5,0,3,2.25,2,2.78
+2026-10-19,Nord,Perceuse,5,0,9,4.0,10,4.13
+2026-10-19,Nord,Ponceuse,5,0,4,2.0,3,3.12
+2026-10-19,Nord,Scie sauteuse,5,0,3,3.0,3,1.96
+2026-10-19,Nord,Visseuse,5,0,1,4.75,3,3.63
+2026-10-19,Sud,Cle dynamometrique,5,5,0,3.0,3,4.65
+2026-10-19,Sud,Marteau perforateur,5,5,3,3.0,13,3.56
+2026-10-19,Sud,Meuleuse,5,5,5,4.75,3,6.15
+2026-10-19,Sud,Multimetre,5,5,1,3.0,3,4.19
+2026-10-19,Sud,Perceuse,5,5,0,7.5,6,7.14
+2026-10-19,Sud,Ponceuse,5,5,2,6.25,6,4.07
+2026-10-19,Sud,Scie sauteuse,5,5,3,3.0,2,4.24
+2026-10-19,Sud,Visseuse,5,5,12,10.0,10,10.31
+2026-10-26,Centre,Cle dynamometrique,5,4,8,6.25,6,6.34
+2026-10-26,Centre,Marteau perforateur,5,4,5,3.75,13,4.27
+2026-10-26,Centre,Meuleuse,5,4,5,4.25,7,5.97
+2026-10-26,Centre,Multimetre,5,4,5,4.0,15,5.04
+2026-10-26,Centre,Perceuse,5,4,8,5.5,6,8.74
+2026-10-26,Centre,Ponceuse,5,4,6,4.25,6,5.31
+2026-10-26,Centre,Scie sauteuse,5,4,5,4.5,7,4.98
+2026-10-26,Centre,Visseuse,5,4,10,7.0,17,10.83
+2026-10-26,Nord,Cle dynamometrique,4,3,1,3.0,2,2.78
+2026-10-26,Nord,Marteau perforateur,4,3,0,1.0,1,1.91
+2026-10-26,Nord,Meuleuse,4,3,6,4.25,3,4.44
+2026-10-26,Nord,Multimetre,4,3,2,2.5,10,2.35
+2026-10-26,Nord,Perceuse,4,3,10,6.0,6,5.63
+2026-10-26,Nord,Ponceuse,4,3,3,2.25,1,2.83
+2026-10-26,Nord,Scie sauteuse,4,3,3,2.75,1,2.63
+2026-10-26,Nord,Visseuse,4,3,3,4.75,4,5.24
+2026-10-26,Sud,Cle dynamometrique,5,0,3,2.5,0,3.21
+2026-10-26,Sud,Marteau perforateur,5,0,13,5.0,5,2.49
+2026-10-26,Sud,Meuleuse,5,0,3,4.0,3,3.3
+2026-10-26,Sud,Multimetre,5,0,3,2.0,3,3.02
+2026-10-26,Sud,Perceuse,5,0,6,6.5,5,4.13
+2026-10-26,Sud,Ponceuse,5,0,6,6.5,3,2.14
+2026-10-26,Sud,Scie sauteuse,5,0,2,2.5,1,2.31
+2026-10-26,Sud,Visseuse,5,0,10,10.25,5,6.55
+2026-11-02,Centre,Cle dynamometrique,5,3,6,5.75,4,5.3
+2026-11-02,Centre,Marteau perforateur,5,3,13,6.0,5,4.98
+2026-11-02,Centre,Meuleuse,5,3,7,4.5,6,5.52
+2026-11-02,Centre,Multimetre,5,3,15,6.75,10,6.32
+2026-11-02,Centre,Perceuse,5,3,6,6.0,9,7.39
+2026-11-02,Centre,Ponceuse,5,3,6,4.75,4,4.5
+2026-11-02,Centre,Scie sauteuse,5,3,7,4.5,6,4.46
+2026-11-02,Centre,Visseuse,5,3,17,9.75,12,10.8
+2026-11-02,Nord,Cle dynamometrique,5,6,2,3.25,4,3.77
+2026-11-02,Nord,Marteau perforateur,5,6,1,0.75,2,3.28
+2026-11-02,Nord,Meuleuse,5,6,3,4.0,4,5.41
+2026-11-02,Nord,Multimetre,5,6,10,4.75,8,5.54
+2026-11-02,Nord,Perceuse,5,6,6,7.5,3,6.78
+2026-11-02,Nord,Ponceuse,5,6,1,2.5,4,3.81
+2026-11-02,Nord,Scie sauteuse,5,6,1,2.25,3,3.43
+2026-11-02,Nord,Visseuse,5,6,4,4.25,7,8.25
+2026-11-02,Sud,Cle dynamometrique,4,2,0,1.5,1,2.91
+2026-11-02,Sud,Marteau perforateur,4,2,5,5.5,3,2.54
+2026-11-02,Sud,Meuleuse,4,2,3,4.0,4,3.61
+2026-11-02,Sud,Multimetre,4,2,3,2.5,0,2.83
+2026-11-02,Sud,Perceuse,4,2,5,5.5,8,4.09
+2026-11-02,Sud,Ponceuse,4,2,3,4.75,3,2.66
+2026-11-02,Sud,Scie sauteuse,4,2,1,2.25,1,2.35
+2026-11-02,Sud,Visseuse,4,2,5,9.75,6,4.71
+2026-11-09,Centre,Cle dynamometrique,5,5,4,6.25,2,6.01
+2026-11-09,Centre,Marteau perforateur,5,5,5,7.0,3,4.6
+2026-11-09,Centre,Meuleuse,5,5,6,4.5,7,7.21
+2026-11-09,Centre,Multimetre,5,5,10,8.25,8,7.68
+2026-11-09,Centre,Perceuse,5,5,9,7.5,14,9.32
+2026-11-09,Centre,Ponceuse,5,5,4,4.5,8,5.54
+2026-11-09,Centre,Scie sauteuse,5,5,6,5.0,3,6.21
+2026-11-09,Centre,Visseuse,5,5,12,11.0,15,11.69
+2026-11-09,Nord,Cle dynamometrique,5,2,4,3.5,5,3.23
+2026-11-09,Nord,Marteau perforateur,5,2,2,0.75,2,2.09
+2026-11-09,Nord,Meuleuse,5,2,4,4.5,3,4.34
+2026-11-09,Nord,Multimetre,5,2,8,5.75,13,4.27
+2026-11-09,Nord,Perceuse,5,2,3,7.0,5,4.6
+2026-11-09,Nord,Ponceuse,5,2,4,3.0,4,3.13
+2026-11-09,Nord,Scie sauteuse,5,2,3,2.5,1,2.74
+2026-11-09,Nord,Visseuse,5,2,7,3.75,7,5.74
+2026-11-09,Sud,Cle dynamometrique,5,8,1,1.0,7,5.15
+2026-11-09,Sud,Marteau perforateur,5,8,3,6.0,5,4.78
+2026-11-09,Sud,Meuleuse,5,8,4,3.75,4,7.09
+2026-11-09,Sud,Multimetre,5,8,0,1.75,3,4.54
+2026-11-09,Sud,Perceuse,5,8,8,4.75,4,9.59
+2026-11-09,Sud,Ponceuse,5,8,3,3.5,6,5.22
+2026-11-09,Sud,Scie sauteuse,5,8,1,1.75,9,4.5
+2026-11-09,Sud,Visseuse,5,8,6,8.25,10,11.09
+2026-11-16,Centre,Cle dynamometrique,5,7,2,5.0,8,6.65
+2026-11-16,Centre,Marteau perforateur,5,7,3,6.5,6,5.24
+2026-11-16,Centre,Meuleuse,5,7,7,6.25,10,8.33
+2026-11-16,Centre,Multimetre,5,7,8,9.5,4,8.56
+2026-11-16,Centre,Perceuse,5,7,14,9.25,11,12.59
+2026-11-16,Centre,Ponceuse,5,7,8,6.0,7,7.68
+2026-11-16,Centre,Scie sauteuse,5,7,3,5.25,6,6.22
+2026-11-16,Centre,Visseuse,5,7,15,13.5,12,15.96
+2026-11-16,Nord,Cle dynamometrique,5,3,5,3.0,4,3.57
+2026-11-16,Nord,Marteau perforateur,5,3,2,1.25,4,2.21
+2026-11-16,Nord,Meuleuse,5,3,3,4.0,7,4.09
+2026-11-16,Nord,Multimetre,5,3,13,8.25,5,6.35
+2026-11-16,Nord,Perceuse,5,3,5,6.0,5,5.61
+2026-11-16,Nord,Ponceuse,5,3,4,3.0,3,3.28
+2026-11-16,Nord,Scie sauteuse,5,3,1,2.0,1,2.4
+2026-11-16,Nord,Visseuse,5,3,7,5.25,8,7.8
+2026-11-16,Sud,Cle dynamometrique,5,4,7,2.75,8,5.06
+2026-11-16,Sud,Marteau perforateur,5,4,5,6.5,3,4.09
+2026-11-16,Sud,Meuleuse,5,4,4,3.5,7,5.25
+2026-11-16,Sud,Multimetre,5,4,3,2.25,3,4.16
+2026-11-16,Sud,Perceuse,5,4,4,5.75,11,7.42
+2026-11-16,Sud,Ponceuse,5,4,6,4.5,2,4.84
+2026-11-16,Sud,Scie sauteuse,5,4,9,3.25,8,4.48
+2026-11-16,Sud,Visseuse,5,4,10,7.75,3,9.72
+2026-11-23,Centre,Cle dynamometrique,5,6,8,5.0,10,7.01
+2026-11-23,Centre,Marteau perforateur,5,6,6,6.75,7,5.0
+2026-11-23,Centre,Meuleuse,5,6,10,7.5,10,9.42
+2026-11-23,Centre,Multimetre,5,6,4,9.25,5,6.51
+2026-11-23,Centre,Perceuse,5,6,11,10.0,13,11.68
+2026-11-23,Centre,Ponceuse,5,6,7,6.25,10,6.53
+2026-11-23,Centre,Scie sauteuse,5,6,6,5.5,6,6.47
+2026-11-23,Centre,Visseuse,5,6,12,14.0,16,13.89
+2026-11-23,Nord,Cle dynamometrique,5,8,4,3.75,8,5.08
+2026-11-23,Nord,Marteau perforateur,5,8,4,2.25,5,4.16
+2026-11-23,Nord,Meuleuse,5,8,7,4.25,6,7.07
+2026-11-23,Nord,Multimetre,5,8,5,9.0,9,5.42
+2026-11-23,Nord,Perceuse,5,8,5,4.75,16,7.75
+2026-11-23,Nord,Ponceuse,5,8,3,3.0,3,4.44
+2026-11-23,Nord,Scie sauteuse,5,8,1,1.5,5,3.88
+2026-11-23,Nord,Visseuse,5,8,8,6.5,11,11.27
+2026-11-23,Sud,Cle dynamometrique,5,3,8,4.0,5,4.14
+2026-11-23,Sud,Marteau perforateur,5,3,3,4.0,2,3.01
+2026-11-23,Sud,Meuleuse,5,3,7,4.5,9,4.88
+2026-11-23,Sud,Multimetre,5,3,3,2.25,3,3.57
+2026-11-23,Sud,Perceuse,5,3,11,7.0,12,8.01
+2026-11-23,Sud,Ponceuse,5,3,2,3.5,4,2.83
+2026-11-23,Sud,Scie sauteuse,5,3,8,4.75,4,3.88
+2026-11-23,Sud,Visseuse,5,3,3,6.0,7,8.09

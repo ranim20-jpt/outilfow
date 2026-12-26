@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { dt, fmtDate } from "@/lib/format";
+import { promoAffichee } from "@/lib/pricing";
+import Countdown from "./components/Countdown";
 
 export default async function Accueil() {
-  const [cats, produits] = await Promise.all([
+  const maintenant = new Date();
+  const [cats, produits, ventesFlash] = await Promise.all([
     prisma.categorie.findMany({
       orderBy: { nom: "asc" },
       include: { _count: { select: { produits: { where: { actif: true } } } } },
@@ -11,7 +15,18 @@ export default async function Accueil() {
       where: { actif: true, prixDetail: { not: null } },
       orderBy: { id: "asc" },
       take: 8,
-      include: { categorie: true },
+      include: { categorie: true, venteFlash: true },
+    }),
+    prisma.venteFlash.findMany({
+      where: {
+        active: true,
+        dateDebut: { lte: maintenant },
+        dateFin: { gte: maintenant },
+        produit: { actif: true, quantiteStock: { gt: 0 } },
+      },
+      include: { produit: { include: { categorie: true } } },
+      orderBy: { dateFin: "asc" },
+      take: 4,
     }),
   ]);
 
@@ -40,6 +55,43 @@ export default async function Accueil() {
         </div>
       </section>
 
+      {ventesFlash.length > 0 && (
+        <>
+          <div className="section-head">
+            <h2>⚡ Ventes flash</h2>
+            <p>Prix réduits pour une durée limitée</p>
+          </div>
+          <div className="grid flash-sales">
+            {ventesFlash.map((v) => {
+              const promo = promoAffichee(v, v.produit.prixDetail);
+              if (!promo) return null;
+              return (
+                <Link key={v.id} href={`/produits/${v.produit.id}`} className="card link flash-card">
+                  {v.produit.image ? (
+                    <div className="product-photo" aria-hidden="true">
+                      <img src={v.produit.image} alt={v.produit.nom} loading="lazy" />
+                    </div>
+                  ) : null}
+                  <div className="flash-card-top">
+                    <span className="badge flash">-{promo.remise}%</span>
+                    <span className="countdown">
+                      <Countdown fin={promo.dateFin.toISOString()} />
+                    </span>
+                  </div>
+                  <strong>{v.produit.nom}</strong>
+                  <span className="chip">{v.produit.categorie.nom}</span>
+                  <div className="price-row">
+                    <span className="price promo">{dt(promo.prixPromo)}</span>
+                    <span className="price-old">{dt(v.produit.prixDetail)}</span>
+                  </div>
+                  <span className="flash-line small">Jusqu’au {fmtDate(v.dateFin)}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       <div className="section-head">
         <h2>Nos catégories</h2>
         <p>{cats.length} familles de produits</p>
@@ -67,16 +119,33 @@ export default async function Accueil() {
             </Link>
           </div>
           <div className="grid products">
-            {produits.map((p) => (
-              <Link key={p.id} href={`/produits/${p.id}`} className="card link product-card">
-                <div className="product-mark" aria-hidden="true">
-                  <span>{p.nom.charAt(0)}</span>
-                </div>
-                <span className="chip">{p.categorie.nom}</span>
-                <strong>{p.nom}</strong>
-                <span className="price">{p.prixDetail?.toFixed(3)} DT</span>
-              </Link>
-            ))}
+            {produits.map((p) => {
+              const promo = promoAffichee(p.venteFlash, p.prixDetail);
+              return (
+                <Link key={p.id} href={`/produits/${p.id}`} className={`card link product-card${promo ? " flash-product" : ""}`}>
+                  {p.image ? (
+                    <div className="product-photo" aria-hidden="true">
+                      <img src={p.image} alt={p.nom} loading="lazy" />
+                    </div>
+                  ) : (
+                    <div className="product-mark" aria-hidden="true">
+                      <span>{p.nom.charAt(0)}</span>
+                    </div>
+                  )}
+                  <span className="chip">{p.categorie.nom}</span>
+                  <strong>{p.nom}</strong>
+                  {promo ? (
+                    <div className="price-row">
+                      <span className="price promo">{dt(promo.prixPromo)}</span>
+                      <span className="price-old">{dt(p.prixDetail)}</span>
+                      <span className="badge flash">-{promo.remise}%</span>
+                    </div>
+                  ) : (
+                    <span className="price">{dt(p.prixDetail)}</span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </>
       )}

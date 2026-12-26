@@ -6,6 +6,7 @@ import { dt, fmtDate } from "@/lib/format";
 import AdminNav from "../../components/AdminNav";
 import Flash from "../../components/Flash";
 import { affecterLivreur, changerStatutCommande, changerStatutLivraisonAdmin } from "../../actions/admin";
+import { marquerPaye } from "../../actions/paiement";
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -58,6 +59,26 @@ export default async function AdminCommandesPage({ searchParams }: { searchParam
                   <span className={`badge ${c.typeVente === "GROS" ? "gros" : ""}`}>
                     {c.typeVente === "GROS" ? "Gros" : "Détail"}
                   </span>
+                  <div className="small" style={{ marginTop: ".35rem" }}>
+                    {c.paiementStatut === "PAYE" ? (
+                      <>
+                        <span className="badge ok">Payée</span>{" "}
+                        <Link href={`/commandes/${c.id}/facture`} className="small">
+                          Facture
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <span className="badge warn">Non payée</span>
+                        <form action={marquerPaye}>
+                          <input type="hidden" name="commandeId" value={c.id} />
+                          <button className="btn secondary small" type="submit">
+                            Marquer payé
+                          </button>
+                        </form>
+                      </>
+                    )}
+                  </div>
                 </td>
                 <td>
                   {c.user.prenom} {c.user.nom}

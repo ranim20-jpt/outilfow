@@ -7,6 +7,7 @@ import MapPicker from "./MapPicker";
 import { validerCommande } from "../actions/panier";
 
 type Mode = "RETRAIT" | "LIVRAISON" | "";
+type Paiement = "EN_LIGNE" | "A_LA_LIVRAISON" | "";
 
 /**
  * Formulaire de validation de commande.
@@ -24,6 +25,10 @@ export default function FormulaireCommande({
   adresse: string;
 }) {
   const [mode, setMode] = useState<Mode>("");
+  const [paiement, setPaiement] = useState<Paiement>("");
+
+  const libelleSurPlace =
+    mode === "RETRAIT" ? "Payer au retrait en magasin" : "Payer à la livraison";
 
   return (
     <form action={validerCommande} className="stack wide card">
@@ -56,6 +61,38 @@ export default function FormulaireCommande({
       {mode === "" && (
         <p className="muted small" style={{ margin: 0 }}>
           Choisissez « Retrait en magasin » ou « Livraison à domicile » pour continuer.
+        </p>
+      )}
+
+      <fieldset className="mode-choice">
+        <legend>Paiement</legend>
+        <label>
+          <input
+            type="radio"
+            name="paiement"
+            value="EN_LIGNE"
+            required
+            checked={paiement === "EN_LIGNE"}
+            onChange={() => setPaiement("EN_LIGNE")}
+          />
+          Payer maintenant par carte bancaire (facture immédiate)
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="paiement"
+            value="A_LA_LIVRAISON"
+            required
+            checked={paiement === "A_LA_LIVRAISON"}
+            onChange={() => setPaiement("A_LA_LIVRAISON")}
+          />
+          {libelleSurPlace}
+        </label>
+      </fieldset>
+
+      {paiement === "" && (
+        <p className="muted small" style={{ margin: 0 }}>
+          Choisissez le mode de paiement pour continuer.
         </p>
       )}
 
@@ -97,9 +134,10 @@ export default function FormulaireCommande({
         {mode === "LIVRAISON"
           ? ` Frais de livraison : ${dt(FRAIS_LIVRAISON)}.`
           : " Les frais de livraison sont ajoutés si vous choisissez la livraison."}
+        {paiement === "EN_LIGNE" && " Vous serez redirigé vers le paiement pour obtenir votre facture."}
       </p>
       <button className="btn" type="submit">
-        Valider la commande
+        {paiement === "EN_LIGNE" ? "Valider et payer" : "Valider la commande"}
       </button>
     </form>
   );
