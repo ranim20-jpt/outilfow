@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flash from "../components/Flash";
+import MotDePasseChamp from "../components/MotDePasseChamp";
 import { connexion } from "../actions/auth";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -16,10 +17,7 @@ export default async function ConnexionPage({ searchParams }: { searchParams: SP
           E-mail
           <input type="email" name="email" required autoComplete="email" />
         </label>
-        <label>
-          Mot de passe
-          <input type="password" name="motDePasse" required autoComplete="current-password" />
-        </label>
+        <MotDePasseChamp id="connexion-mot-de-passe" name="motDePasse" label="Mot de passe" autoComplete="current-password" />
         <button className="btn" type="submit">
           Se connecter
         </button>

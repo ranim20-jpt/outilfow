@@ -416,6 +416,18 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px var(--ring); }
 input[type=checkbox], input[type=radio] { width: auto; }
+.password-field { display: grid; gap: .3rem; }
+.password-input { position: relative; }
+.password-input input { padding-right: 6.4rem; }
+.password-toggle {
+  position: absolute; right: .4rem; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .35rem .55rem; border-radius: 8px; border: 1px solid #c8d8e2;
+  background: #eaf4fb; color: var(--brand); font: inherit; font-size: .82rem; font-weight: 700;
+  cursor: pointer; box-shadow: none;
+}
+.password-toggle:hover { background: #dcecf7; border-color: #a9cbdd; }
+.password-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
 .row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; }
 .row > * { flex: 1 1 150px; } .row > .shrink { flex: 0 0 auto; }
 .filters {
