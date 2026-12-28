@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES, MODES_PAIEMENT, labelOf } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import Flash from "../../../components/Flash";
-import { payerCommande } from "../../../actions/paiement";
+import { demarrerPaiementStripe } from "../../../actions/paiement";
+import { stripeConfigured } from "@/lib/stripe";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -74,56 +75,36 @@ export default async function PaiementPage({ params, searchParams }: Props) {
           </p>
         </div>
 
-        <form action={payerCommande} className="stack card">
-          <h2 style={{ margin: 0 }}>Carte bancaire</h2>
-          <input type="hidden" name="commandeId" value={commande.id} />
-          <label>
-            Titulaire de la carte
-            <input name="titulaire" placeholder="Nom et prénom" autoComplete="cc-name" required />
-          </label>
-          <label>
-            Numéro de carte
-            <input
-              name="numero"
-              placeholder="4242 4242 4242 4242"
-              inputMode="numeric"
-              autoComplete="cc-number"
-              maxLength={23}
-              required
-            />
-          </label>
-          <div className="row">
-            <label>
-              Expiration
-              <input
-                name="expiration"
-                placeholder="MM/AA"
-                inputMode="numeric"
-                autoComplete="cc-exp"
-                maxLength={5}
-                required
-              />
-            </label>
-            <label>
-              Code de sécurité
-              <input
-                name="cvv"
-                placeholder="123"
-                inputMode="numeric"
-                autoComplete="cc-csc"
-                maxLength={4}
-                required
-              />
-            </label>
-          </div>
-          <button className="btn" type="submit">
-            Payer {dt(commande.total)}
-          </button>
+        <div className="stack card">
+          <h2 style={{ margin: 0 }}>Paiement sécurisé par Stripe</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Paiement de démonstration : aucune transaction réelle n’est effectuée et aucune donnée de
-            carte n’est enregistrée. Votre facture est générée dès la validation.
+            Vos données de carte sont saisies directement sur la page sécurisée de Stripe : elles ne
+            transitent pas par ce site et ne sont jamais enregistrées. Votre facture est générée et
+            envoyée par e-mail dès confirmation du paiement.
           </p>
-        </form>
+          {stripeConfigured() ? (
+            <>
+              <form action={demarrerPaiementStripe}>
+                <input type="hidden" name="commandeId" value={commande.id} />
+                <button className="btn" type="submit">
+                  Payer {dt(commande.total)} avec Stripe
+                </button>
+              </form>
+              {process.env.NODE_ENV !== "production" && (
+                <p className="muted small" style={{ margin: 0 }}>
+                  Mode test Stripe : utilisez la carte <code>4242 4242 4242 4242</code>, une date
+                  future et n’importe quel code de sécurité.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="muted small" style={{ margin: 0 }}>
+              Le paiement en ligne n’est pas encore configuré sur cette installation. Ajoutez votre
+              clé <code>STRIPE_SECRET_KEY</code> dans le fichier <code>.env</code>, puis redémarrez
+              le serveur.
+            </p>
+          )}
+        </div>
       </div>
     </>
   );

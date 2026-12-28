@@ -1,27 +1,30 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import type Stripe from "stripe";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES } from "@/lib/constants";
 import { numeroFacture } from "@/lib/facture";
 import { enregistrerHistoriqueCommande } from "@/lib/historique";
 import { envoyerEmailFacture } from "@/lib/email";
-import { back, fstr } from "@/lib/utils";
-
-const MOIS = /^(0[1-9]|1[0-2])\/(\d{2})$/;
+import { STRIPE_CURRENCY, montantStripe, stripe } from "@/lib/stripe";
+import { back } from "@/lib/utils";
 
 /**
- * Paiement simulé par carte bancaire.
- * Aucune donnée de carte n'est transmise à un prestataire ni enregistrée :
- * seuls le statut du paiement, la date et le numéro de facture sont stockés.
+ * Crée une session Stripe Checkout : la carte est saisie sur Stripe, aucune donnée
+ * bancaire ne transite ni n'est enregistrée par l'application.
  */
-export async function payerCommande(fd: FormData) {
+export async function demarrerPaiementStripe(fd: FormData) {
   const user = await requireUser(CLIENT_ROLES);
   const commandeId = Number(fd.get("commandeId"));
   const page = `/commandes/${commandeId}/paiement`;
 
-  const commande = await prisma.commande.findFirst({ where: { id: commandeId, userId: user.id } });
+  const commande = await prisma.commande.findFirst({
+    where: { id: commandeId, userId: user.id },
+    include: { lignes: { include: { produit: true } }, livraison: true },
+  });
   if (!commande) back("/commandes", "Commande introuvable.");
   if (commande.paiementStatut === "PAYE") redirect(`/commandes/${commande.id}/facture`);
   if (commande.statut === "ANNULEE") back(`/commandes/${commande.id}`, "Cette commande est annulée.");
@@ -29,39 +32,71 @@ export async function payerCommande(fd: FormData) {
     back(`/commandes/${commande.id}`, "Cette commande se règle à la livraison ou au retrait.");
   }
 
-  const titulaire = fstr(fd, "titulaire");
-  const numero = fstr(fd, "numero").replace(/\s+/g, "");
-  const expiration = fstr(fd, "expiration");
-  const cvv = fstr(fd, "cvv");
-
-  if (titulaire.length < 2) back(page, "Indiquez le nom inscrit sur la carte.");
-  if (!/^\d{13,19}$/.test(numero)) back(page, "Numéro de carte invalide (13 à 19 chiffres).");
-
-  const m = expiration.match(MOIS);
-  if (!m) back(page, "Date d’expiration invalide (format MM/AA).");
-  const mois = Number(m[1]);
-  const annee = 2000 + Number(m[2]);
-  const maintenant = new Date();
-  if (annee < maintenant.getFullYear() || (annee === maintenant.getFullYear() && mois < maintenant.getMonth() + 1)) {
-    back(page, "La carte est expirée.");
+  let s: Stripe;
+  try {
+    s = stripe();
+  } catch (e) {
+    back(page, e instanceof Error ? e.message : "Stripe n'est pas configuré.");
   }
-  if (!/^\d{3,4}$/.test(cvv)) back(page, "Code de sécurité invalide.");
 
-  const datePaiement = new Date();
-  await prisma.commande.update({
-    where: { id: commande.id },
-    data: {
-      paiementStatut: "PAYE",
-      datePaiement,
-      numeroFacture: commande.numeroFacture ?? numeroFacture(commande.id, datePaiement),
+  const origin = (await headers()).get("origin") || process.env.APP_URL || "http://localhost:3000";
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = commande.lignes.map((l) => ({
+    quantity: l.quantite,
+    price_data: {
+      currency: STRIPE_CURRENCY,
+      unit_amount: montantStripe(l.prixUnitaire),
+      product_data: {
+        name: l.produit.nom,
+        description: `Code article : ${l.produit.codeStq}`,
+      },
     },
-  });
-  await enregistrerHistoriqueCommande(prisma, commande.id, "PAYE", datePaiement);
-  await envoyerEmailFacture(commande.id).catch(() => null);
+  }));
+  if (commande.livraison) {
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: STRIPE_CURRENCY,
+        unit_amount: montantStripe(commande.livraison.fraisLivraison),
+        product_data: { name: "Frais de livraison" },
+      },
+    });
+  }
 
-  redirect(
-    `/commandes/${commande.id}/facture?ok=${encodeURIComponent("Paiement accepté. Votre facture est prête et a été envoyée par e-mail.")}`,
-  );
+  let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+  if (commande.remisePromo > 0) {
+    const coupon = await s.coupons.create({
+      duration: "once",
+      currency: STRIPE_CURRENCY,
+      amount_off: montantStripe(commande.remisePromo),
+      name: `Code promo commande #${commande.id}`,
+    });
+    discounts = [{ coupon: coupon.id }];
+  }
+
+  let url: string;
+  try {
+    const session = await s.checkout.sessions.create({
+      mode: "payment",
+      locale: "fr",
+      customer_email: user.email,
+      client_reference_id: String(commande.id),
+      line_items: lineItems,
+      discounts,
+      success_url: `${origin}/commandes/${commande.id}/paiement/retour?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/commandes/${commande.id}/paiement?error=${encodeURIComponent("Paiement annulé. Vous pouvez réessayer.")}`,
+      metadata: { commandeId: String(commande.id), userId: String(user.id) },
+      payment_intent_data: { metadata: { commandeId: String(commande.id) } },
+    });
+    if (!session.url) back(page, "Stripe n'a pas renvoyé d'URL de paiement.");
+    url = session.url;
+    await prisma.commande.update({
+      where: { id: commande.id },
+      data: { stripeSessionId: session.id },
+    });
+  } catch (e) {
+    back(page, `Stripe : ${e instanceof Error ? e.message : "impossible de créer la session de paiement."}`);
+  }
+  redirect(url);
 }
 
 /** L'administrateur confirme un paiement en espèces (livraison ou retrait). */

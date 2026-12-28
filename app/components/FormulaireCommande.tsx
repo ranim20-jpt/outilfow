@@ -81,7 +81,7 @@ export default function FormulaireCommande({
             checked={paiement === "EN_LIGNE"}
             onChange={() => setPaiement("EN_LIGNE")}
           />
-          Payer maintenant par carte bancaire (facture immédiate)
+          Payer maintenant par carte bancaire avec Stripe (facture immédiate)
         </label>
         <label>
           <input
@@ -162,7 +162,7 @@ export default function FormulaireCommande({
         </div>
       </div>
       <button className="btn" type="submit">
-        {paiement === "EN_LIGNE" ? "Valider et payer" : "Valider la commande"}
+        {paiement === "EN_LIGNE" ? "Valider et payer avec Stripe" : "Valider la commande"}
       </button>
     </form>
   );

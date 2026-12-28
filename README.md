@@ -27,6 +27,26 @@ Le seed lit `public/produits/` et rattache à chaque article sa photo `public/pr
 
 > `npm run setup` (le seed) **réinitialise toute la base et efface les commandes de démonstration**.
 
+## Paiement en ligne (Stripe)
+
+Le choix « Payer maintenant par carte bancaire » crée une session **Stripe Checkout** (`lib/stripe.ts`,
+`app/actions/paiement.ts`) : la carte est saisie sur Stripe, aucune donnée bancaire n’est stockée par
+l’application. Les montants sont envoyés en **TND** (3 décimales, millimes), avec les frais de
+livraison et le code promo (coupon Stripe `amount_off`).
+
+1. Crée un compte Stripe et récupère la clé secrète de test (`sk_test_…`) dans *Développeurs > Clés API*.
+2. Ajoute dans `.env` : `STRIPE_SECRET_KEY="sk_test_…"`, puis redémarre `npm run dev`.
+3. Pour la confirmation automatique même si le client ferme l’onglet, lance le CLI Stripe en local :
+   ```bash
+   npx stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+   et copie le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET`.
+4. Carte de test : `4242 4242 4242 4242`, date d’expiration future, CVC au choix.
+
+Une fois le paiement confirmé (page de retour vérifiée auprès de Stripe ou webhook signé), la commande
+passe à `PAYE`, la facture `FAC-AAAA-000id` est générée et envoyée par e-mail. Le paiement en espèces
+à la livraison ou au retrait reste disponible et validé depuis l’administration.
+
 ## Comptes de démonstration
 
 | Rôle | E-mail | Mot de passe |
