@@ -546,12 +546,9 @@ td form select, td form input { padding: .3rem .45rem; }
 .check-label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .92rem; color: #243a48; cursor: pointer; }
 .check-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #2563eb; }
 
-/* Codes promo et récapitulatif du panier */
-.promo-box { margin: 1.2rem 0; padding: 1rem 1.2rem; border-left: 4px solid #2563eb; }
-.promo-box h3 { color: #1d4ed8; }
+/* Récapitulatif du panier */
 .resume-total { display: grid; gap: .3rem; margin: 0; }
 .resume-total > div { display: flex; justify-content: space-between; gap: 1rem; }
-.resume-total .promo-line { color: #1d4ed8; font-weight: 700; }
 .resume-total .resume-grand { border-top: 1px dashed var(--line); margin-top: .25rem; padding-top: .4rem; font-size: 1.05rem; color: var(--brand); }
 
 /* Facture : QR code par produit */
@@ -559,7 +556,6 @@ td form select, td form input { padding: .3rem .45rem; }
 .facture-qr { display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #dbe6ec; border-radius: 6px; padding: 3px; }
 .facture-qr svg { display: block; width: 68px; height: 68px; }
 .facture-qr-cell .muted { display: block; font-size: .72rem; margin-top: .2rem; }
-.promo-line { color: #1d4ed8; font-weight: 700; }
 
 /* Timeline de suivi de commande */
 .timeline-card { margin: 1.2rem 0; padding: 1.1rem 1.25rem; }
@@ -773,8 +769,6 @@ html[data-theme="dark"] .mode-choice label { background: #162b3a; border-color: 
 html[data-theme="dark"] .mode-choice label:has(input:checked) { background: #2b2418; }
 html[data-theme="dark"] .qr-list li.ok { color: #4ade80; }
 html[data-theme="dark"] .bad-amount { color: #f87171; }
-html[data-theme="dark"] .promo-line { color: #93c5fd; }
-html[data-theme="dark"] .promo-box,
 html[data-theme="dark"] .qr-scanner { background: linear-gradient(165deg, #172c3b, #132533); }
 
 html[data-theme="dark"] .timeline-steps li { background: #1a2f3e; border-color: var(--line); }

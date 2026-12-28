@@ -20,15 +20,9 @@ type Paiement = "EN_LIGNE" | "A_LA_LIVRAISON" | "";
 export default function FormulaireCommande({
   sousTotal,
   adresse,
-  remisePromo,
-  totalArticles,
-  codePromo,
 }: {
   sousTotal: string;
   adresse: string;
-  remisePromo?: string;
-  totalArticles?: string;
-  codePromo?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>("");
   const [paiement, setPaiement] = useState<Paiement>("");
@@ -136,14 +130,7 @@ export default function FormulaireCommande({
       )}
 
       <div className="resume-total small">
-        <div><span>Sous-total articles</span><span>{sousTotal}</span></div>
-        {remisePromo && (
-          <div className="promo-line">
-            <span>Code promo {codePromo ? `(${codePromo})` : ""}</span>
-            <span>-{remisePromo}</span>
-          </div>
-        )}
-        <div><span>Total articles</span><strong>{totalArticles ?? sousTotal}</strong></div>
+        <div><span>Total articles</span><strong>{sousTotal}</strong></div>
         <div>
           <span>Frais de livraison</span>
           <span>{mode === "LIVRAISON" ? dt(FRAIS_LIVRAISON) : "Gratuit (retrait)"}</span>
@@ -154,8 +141,7 @@ export default function FormulaireCommande({
             {dt(
               Math.max(
                 0,
-                (parseFloat(totalArticles ?? sousTotal) || 0) +
-                  (mode === "LIVRAISON" ? FRAIS_LIVRAISON : 0),
+                (parseFloat(sousTotal) || 0) + (mode === "LIVRAISON" ? FRAIS_LIVRAISON : 0),
               ),
             )}
           </strong>

@@ -32,8 +32,6 @@ function factureHtml(c: {
   modeRecuperation: string;
   modePaiement: string | null;
   total: number;
-  remisePromo: number;
-  codePromo: string | null;
   user: { prenom: string; nom: string; email: string; telephone: string | null; adresse: string | null; raisonSociale: string | null; matriculeFiscale: string | null };
   lignes: { quantite: number; prixUnitaire: number; sousTotal: number; produit: { nom: string; codeStq: string; unite: string } }[];
   livraison: { adresseLivraison: string; ville: string | null; gouvernorat: string | null; fraisLivraison: number } | null;
@@ -77,7 +75,6 @@ function factureHtml(c: {
       </table>
       <table style="width:320px;max-width:100%;margin-left:auto;margin-top:16px;font-size:14px;border-collapse:collapse">
         <tr><td style="padding:4px 0;color:#6b7280">Sous-total</td><td style="padding:4px 0;text-align:right">${dt(sousTotal)}</td></tr>
-        ${c.remisePromo > 0 ? `<tr><td style="padding:4px 0;color:#1d4ed8">Remise ${escapeHtml(c.codePromo ?? "")}</td><td style="padding:4px 0;text-align:right;color:#1d4ed8">-${dt(c.remisePromo)}</td></tr>` : ""}
         ${frais > 0 ? `<tr><td style="padding:4px 0;color:#6b7280">Frais de livraison</td><td style="padding:4px 0;text-align:right">${dt(frais)}</td></tr>` : ""}
         <tr><td style="padding:4px 0;color:#6b7280">Total HT</td><td style="padding:4px 0;text-align:right">${dt(totalHT)}</td></tr>
         <tr><td style="padding:4px 0;color:#6b7280">TVA ${Math.round(TVA_TAUX * 100)}% (incluse)</td><td style="padding:4px 0;text-align:right">${dt(tva)}</td></tr>
@@ -202,7 +199,6 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
       user: true,
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
       livraison: true,
-      codePromo: true,
     },
   });
   if (!c) return { sent: false, reason: "Commande introuvable." };
@@ -218,8 +214,6 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
     modeRecuperation: c.modeRecuperation,
     modePaiement: c.modePaiement,
     total: c.total,
-    remisePromo: c.remisePromo,
-    codePromo: c.codePromo?.code ?? null,
     user: c.user,
     lignes: c.lignes,
     livraison: c.livraison,

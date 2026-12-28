@@ -437,64 +437,6 @@ export async function repondreReclamation(fd: FormData) {
   back("/admin/reclamations", "R?clamation mise ? jour.", "ok");
 }
 
-export async function enregistrerCodePromo(fd: FormData) {
-  await requireUser(["ADMIN"]);
-  const page = "/admin/codes-promo";
-  const code = fstr(fd, "code").toUpperCase().replace(/\s+/g, "");
-  const type = fstr(fd, "type") === "MONTANT" ? "MONTANT" : "POURCENTAGE";
-  const valeur = fnum(fd, "valeur");
-  const debutStr = fstr(fd, "dateDebut");
-  const finStr = fstr(fd, "dateFin");
-  const maxStr = fstr(fd, "utilisationMax");
-  const actif = fd.get("actif") !== null;
-
-  if (!/^[A-Z0-9_-]{3,24}$/.test(code)) {
-    back(page, "Le code doit contenir 3 à 24 lettres, chiffres, tirets ou underscores.");
-  }
-  if (valeur === null || valeur <= 0) back(page, "Saisissez une valeur valide.");
-  if (type === "POURCENTAGE" && valeur > 100) back(page, "Le pourcentage ne peut pas dépasser 100 %.");
-  const dateDebut = debutStr ? new Date(debutStr) : new Date();
-  const dateFin = finStr ? new Date(finStr) : null;
-  if (Number.isNaN(dateDebut.getTime()) || (dateFin && Number.isNaN(dateFin.getTime()))) {
-    back(page, "Dates invalides.");
-  }
-  if (dateFin && dateFin.getTime() <= dateDebut.getTime()) {
-    back(page, "La date de fin doit être après la date de début.");
-  }
-  const utilisationMax = maxStr === "" ? null : Math.floor(Number(maxStr));
-  if (utilisationMax !== null && (!Number.isFinite(utilisationMax) || utilisationMax < 1)) {
-    back(page, "Limite d’utilisation invalide.");
-  }
-  if (await prisma.codePromo.findUnique({ where: { code } })) {
-    back(page, `Le code ${code} existe déjà.`);
-  }
-
-  await prisma.codePromo.create({
-    data: { code, type, valeur, dateDebut, dateFin, utilisationMax, actif },
-  });
-  back(page, `Code promo ${code} créé.`, "ok");
-}
-
-export async function basculerCodePromo(fd: FormData) {
-  await requireUser(["ADMIN"]);
-  const p = await prisma.codePromo.findUnique({ where: { id: Number(fd.get("id")) } });
-  if (!p) back("/admin/codes-promo", "Code promo introuvable.");
-  await prisma.codePromo.update({ where: { id: p.id }, data: { actif: !p.actif } });
-  back("/admin/codes-promo", p.actif ? `Code ${p.code} désactivé.` : `Code ${p.code} réactivé.`, "ok");
-}
-
-export async function supprimerCodePromo(fd: FormData) {
-  await requireUser(["ADMIN"]);
-  const id = Number(fd.get("id"));
-  const utilise = await prisma.commande.count({ where: { codePromoId: id } });
-  if (utilise > 0) {
-    await prisma.codePromo.update({ where: { id }, data: { actif: false } });
-    back("/admin/codes-promo", "Ce code a déjà été utilisé : il a été désactivé au lieu d’être supprimé.", "ok");
-  }
-  await prisma.codePromo.delete({ where: { id } });
-  back("/admin/codes-promo", "Code promo supprimé.", "ok");
-}
-
 export async function relancerPaiement(fd: FormData) {
   await requireUser(["ADMIN"]);
   const commandeId = Number(fd.get("commandeId"));

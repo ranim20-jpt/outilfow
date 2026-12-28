@@ -71,12 +71,10 @@ model Produit {
 }
 
 model Panier {
-  id          Int           @id @default(autoincrement())
-  userId      Int           @unique
-  codePromoId Int?
-  codePromo   CodePromo?    @relation(fields: [codePromoId], references: [id], onDelete: SetNull)
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lignes      LignePanier[]
+  id     Int           @id @default(autoincrement())
+  userId Int           @unique
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lignes LignePanier[]
 }
 
 model LignePanier {
@@ -107,9 +105,6 @@ model Commande {
   numeroFacture         String?              @unique
   stripeSessionId       String?              @unique
   stripePaymentIntentId String?
-  codePromoId           Int?
-  codePromo             CodePromo?           @relation(fields: [codePromoId], references: [id], onDelete: SetNull)
-  remisePromo           Float                @default(0)
   user                  User                 @relation(fields: [userId], references: [id])
   lignes                LigneCommande[]
   livraison             Livraison?
@@ -250,22 +245,6 @@ model Favori {
   produit   Produit  @relation(fields: [produitId], references: [id], onDelete: Cascade)
 
   @@unique([userId, produitId])
-}
-
-// Codes promotionnels appliqués au panier puis à la commande
-model CodePromo {
-  id             Int        @id @default(autoincrement())
-  code           String     @unique
-  type           String     @default("POURCENTAGE") // POURCENTAGE | MONTANT
-  valeur         Float
-  dateDebut      DateTime   @default(now())
-  dateFin        DateTime?
-  utilisationMax Int?
-  utilisations   Int        @default(0)
-  actif          Boolean    @default(true)
-  createdAt      DateTime   @default(now())
-  paniers        Panier[]
-  commandes      Commande[]
 }
 
 // Journal des mouvements de stock (entrées, ventes, ajustements, annulations)

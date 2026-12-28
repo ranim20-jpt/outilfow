@@ -6,7 +6,6 @@ import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES, FRAIS_LIVRAISON, GOUVERNORATS } from "@/lib/constants";
 import { geocoderAdresse } from "@/lib/geo";
 import { calculerPrix, round3 } from "@/lib/pricing";
-import { calculerRemisePromo, verifierCodePromo } from "@/lib/promo";
 import { enregistrerHistoriqueCommande } from "@/lib/historique";
 import { enregistrerMouvementStock, notifierStock } from "@/lib/stock";
 import { back, fnum, fstr } from "@/lib/utils";
@@ -113,7 +112,6 @@ export async function validerCommande(fd: FormData) {
       const panier = await tx.panier.findUnique({
         where: { userId: user.id },
         include: {
-          codePromo: true,
           lignes: { include: { produit: { include: { venteFlash: true } } } },
         },
       });
@@ -135,12 +133,6 @@ export async function validerCommande(fd: FormData) {
           sousTotal: p.sousTotal,
         };
       });
-
-      // Le code promo est revérifié côté serveur au moment de la commande.
-      const promo = panier.codePromo ? await tx.codePromo.findUnique({ where: { id: panier.codePromo.id } }) : null;
-      const erreurPromo = verifierCodePromo(promo);
-      if (erreurPromo) throw new Error(erreurPromo);
-      const remisePromo = promo ? calculerRemisePromo(promo, sousTotal) : 0;
 
       // Décrémentation du stock : la condition `gte` protège contre les ventes concurrentes.
       for (const l of lignes) {
@@ -172,16 +164,11 @@ export async function validerCommande(fd: FormData) {
           typeVente,
           modeRecuperation: mode,
           modePaiement,
-          remisePromo,
-          codePromoId: promo?.id ?? null,
-          total: round3(sousTotal - remisePromo + frais),
+          total: round3(sousTotal + frais),
           lignes: { create: lignes },
         },
       });
       await enregistrerHistoriqueCommande(tx, commande.id, "EN_ATTENTE");
-      if (promo) {
-        await tx.codePromo.update({ where: { id: promo.id }, data: { utilisations: { increment: 1 } } });
-      }
       if (mode === "LIVRAISON") {
         const livraison = await tx.livraison.create({
           data: {
@@ -198,7 +185,6 @@ export async function validerCommande(fd: FormData) {
       }
       for (const l of lignes) await notifierStock(tx, l.produitId);
       await tx.lignePanier.deleteMany({ where: { panierId: panier.id } });
-      await tx.panier.update({ where: { id: panier.id }, data: { codePromoId: null } });
       return commande.id;
     });
   } catch (e) {

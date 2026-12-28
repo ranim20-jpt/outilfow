@@ -29,7 +29,6 @@ export default async function FacturePage({ params, searchParams }: Props) {
       user: true,
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
       livraison: true,
-      codePromo: true,
     },
   });
   if (!commande) notFound();
@@ -168,12 +167,6 @@ export default async function FacturePage({ params, searchParams }: Props) {
             <span>Sous-total articles</span>
             <span>{dt(sousTotal)}</span>
           </div>
-          {commande.remisePromo > 0 && (
-            <div className="promo-line">
-              <span>Remise code promo {commande.codePromo ? `(${commande.codePromo.code})` : ""}</span>
-              <span>-{dt(commande.remisePromo)}</span>
-            </div>
-          )}
           {frais > 0 && (
             <div>
               <span>Frais de livraison</span>

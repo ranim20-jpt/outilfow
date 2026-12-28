@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       where: { commande: { paiementStatut: "PAYE", statut: { not: "ANNULEE" } } },
       include: {
         produit: true,
-        commande: { include: { user: true, codePromo: true } },
+        commande: { include: { user: true } },
       },
       orderBy: { commande: { dateCommande: "desc" } },
     });
@@ -44,7 +44,6 @@ export async function GET(req: NextRequest) {
         { titre: "Qté", cle: "quantite", poids: 0.6 },
         { titre: "P.U. (DT)", cle: "pu", poids: 0.9 },
         { titre: "Montant (DT)", cle: "montant", poids: 1 },
-        { titre: "Remise promo (DT)", cle: "remise", poids: 1.1 },
         { titre: "Total commande (DT)", cle: "total", poids: 1.1 },
       ],
       lignes: ventes.map((v) => ({
@@ -56,7 +55,6 @@ export async function GET(req: NextRequest) {
         quantite: v.quantite,
         pu: v.prixUnitaire.toFixed(3),
         montant: v.sousTotal.toFixed(3),
-        remise: v.commande.remisePromo.toFixed(3),
         total: v.commande.total.toFixed(3),
       })),
     };
@@ -126,7 +124,6 @@ export async function GET(req: NextRequest) {
       include: {
         user: true,
         livraison: true,
-        codePromo: true,
         _count: { select: { lignes: true } },
       },
       orderBy: { dateCommande: "desc" },

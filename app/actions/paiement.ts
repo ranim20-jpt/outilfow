@@ -64,24 +64,12 @@ export async function demarrerPaiementStripe(fd: FormData) {
 
   let url: string;
   try {
-    let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
-    if (commande.remisePromo > 0) {
-      const coupon = await s.coupons.create({
-        duration: "once",
-        currency: STRIPE_CURRENCY,
-        amount_off: montantStripe(commande.remisePromo),
-        name: `Code promo commande #${commande.id}`,
-      });
-      discounts = [{ coupon: coupon.id }];
-    }
-
     const session = await s.checkout.sessions.create({
       mode: "payment",
       locale: "fr",
       customer_email: user.email,
       client_reference_id: String(commande.id),
       line_items: lineItems,
-      discounts,
       success_url: `${origin}/commandes/${commande.id}/paiement/retour?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/commandes/${commande.id}/paiement?error=${encodeURIComponent("Paiement annulé. Vous pouvez réessayer.")}`,
       metadata: { commandeId: String(commande.id), userId: String(user.id) },

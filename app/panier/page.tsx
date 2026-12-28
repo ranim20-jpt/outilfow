@@ -6,14 +6,13 @@ import { chargerPanier } from "@/lib/panier";
 import Flash from "../components/Flash";
 import FormulaireCommande from "../components/FormulaireCommande";
 import { modifierQuantite, retirerDuPanier } from "../actions/panier";
-import { appliquerCodePromo, retirerCodePromo } from "../actions/promos";
 
 type SP = Promise<Record<string, string | undefined>>;
 
 export default async function PanierPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const user = await requireUser(CLIENT_ROLES);
-  const { lignes, sousTotal, promo, libellePromo, remisePromo, totalArticles } = await chargerPanier(user.id, user.role);
+  const { lignes, sousTotal } = await chargerPanier(user.id, user.role);
 
   return (
     <>
@@ -93,37 +92,8 @@ export default async function PanierPage({ searchParams }: { searchParams: SP })
             </table>
           </div>
 
-          <div className="card promo-box">
-            <h3 style={{ marginTop: 0 }}>Code promo</h3>
-            {promo ? (
-              <div className="row space" style={{ alignItems: "center" }}>
-                <p style={{ margin: 0 }}>
-                  <span className="badge gros">{promo.code}</span>{" "}
-                  <strong>{libellePromo}</strong> appliqué : <strong>-{dt(remisePromo)}</strong>
-                </p>
-                <form action={retirerCodePromo}>
-                  <button className="btn secondary small" type="submit">Retirer</button>
-                </form>
-              </div>
-            ) : (
-              <form action={appliquerCodePromo} className="row">
-                <label style={{ flex: "2 1 220px" }}>
-                  Saisissez votre code (ex. BIENVENUE10)
-                  <input name="code" placeholder="BIENVENUE10" required />
-                </label>
-                <button className="btn shrink" type="submit">Appliquer</button>
-              </form>
-            )}
-          </div>
-
           <h2>Finaliser la commande</h2>
-          <FormulaireCommande
-            sousTotal={dt(sousTotal)}
-            adresse={user.adresse ?? ""}
-            remisePromo={remisePromo > 0 ? dt(remisePromo) : undefined}
-            totalArticles={dt(totalArticles)}
-            codePromo={promo?.code ?? null}
-          />
+          <FormulaireCommande sousTotal={dt(sousTotal)} adresse={user.adresse ?? ""} />
         </>
       )}
     </>

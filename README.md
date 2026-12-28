@@ -14,8 +14,8 @@ npm run dev            # http://localhost:3000
 ```
 
 La base de démonstration `prisma/dev.db` et les **211 photos produits** (`public/produits/`) sont
-versionnées : un clone affiche donc les mêmes produits, photos, commandes, livraisons, ventes flash,
-codes promo et comptes que la base de développement, sans aucune étape d’import.
+versionnées : un clone affiche donc les mêmes produits, photos, commandes, livraisons, ventes flash
+et comptes que la base de développement, sans aucune étape d’import.
 
 Le fichier `.env` contient `DATABASE_URL`, `AUTH_SECRET` et, si souhaité, les paramètres SMTP pour
 l’envoi des e-mails. Il n’est pas versionné : copie `.env.example` vers `.env` sur un clone.
@@ -31,8 +31,8 @@ Le seed lit `public/produits/` et rattache à chaque article sa photo `public/pr
 
 Le choix « Payer maintenant par carte bancaire » crée une session **Stripe Checkout** (`lib/stripe.ts`,
 `app/actions/paiement.ts`) : la carte est saisie sur Stripe, aucune donnée bancaire n’est stockée par
-l’application. Les montants sont envoyés en **TND** (3 décimales, millimes), avec les frais de
-livraison et le code promo (coupon Stripe `amount_off`).
+l’application. Les montants sont envoyés en **TND** (3 décimales, millimes), frais de livraison
+inclus.
 
 1. Crée un compte Stripe et récupère la clé secrète de test (`sk_test_…`) dans *Développeurs > Clés API*.
 2. Ajoute dans `.env` : `STRIPE_SECRET_KEY="sk_test_…"`, puis redémarre `npm run dev`.
