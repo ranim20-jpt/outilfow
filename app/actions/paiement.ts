@@ -62,19 +62,19 @@ export async function demarrerPaiementStripe(fd: FormData) {
     });
   }
 
-  let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
-  if (commande.remisePromo > 0) {
-    const coupon = await s.coupons.create({
-      duration: "once",
-      currency: STRIPE_CURRENCY,
-      amount_off: montantStripe(commande.remisePromo),
-      name: `Code promo commande #${commande.id}`,
-    });
-    discounts = [{ coupon: coupon.id }];
-  }
-
   let url: string;
   try {
+    let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+    if (commande.remisePromo > 0) {
+      const coupon = await s.coupons.create({
+        duration: "once",
+        currency: STRIPE_CURRENCY,
+        amount_off: montantStripe(commande.remisePromo),
+        name: `Code promo commande #${commande.id}`,
+      });
+      discounts = [{ coupon: coupon.id }];
+    }
+
     const session = await s.checkout.sessions.create({
       mode: "payment",
       locale: "fr",
@@ -94,7 +94,11 @@ export async function demarrerPaiementStripe(fd: FormData) {
       data: { stripeSessionId: session.id },
     });
   } catch (e) {
-    back(page, `Stripe : ${e instanceof Error ? e.message : "impossible de créer la session de paiement."}`);
+    const detail = e instanceof Error ? e.message : "impossible de créer la session de paiement.";
+    const conseil = /Invalid currency/i.test(detail)
+      ? ` Changez STRIPE_CURRENCY dans .env (ex. "eur" ou "usd") pour ce compte Stripe.`
+      : "";
+    back(page, `Stripe : ${detail}.${conseil}`);
   }
   redirect(url);
 }

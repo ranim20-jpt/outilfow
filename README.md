@@ -36,6 +36,9 @@ livraison et le code promo (coupon Stripe `amount_off`).
 
 1. Crée un compte Stripe et récupère la clé secrète de test (`sk_test_…`) dans *Développeurs > Clés API*.
 2. Ajoute dans `.env` : `STRIPE_SECRET_KEY="sk_test_…"`, puis redémarre `npm run dev`.
+   Par défaut les montants sont envoyés en **TND** (`STRIPE_CURRENCY="tnd"`). Si le compte Stripe ne
+   prend pas en charge le TND (cas fréquent en mode test/sandbox : erreur `Invalid currency: tnd`),
+   mets `STRIPE_CURRENCY="eur"` ou `"usd"` dans `.env` (montant envoyé à 1:1 pour la démonstration).
 3. Pour la confirmation automatique même si le client ferme l’onglet, lance le CLI Stripe en local :
    ```bash
    npx stripe listen --forward-to localhost:3000/api/stripe/webhook

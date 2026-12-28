@@ -1,10 +1,16 @@
 import Stripe from "stripe";
 
-/** Le dinar tunisien a 3 décimales chez Stripe (millimes). */
-export const STRIPE_CURRENCY = "tnd";
+/**
+ * Devise acceptée par le compte Stripe. Par défaut `tnd` (3 décimales / millimes),
+ * mais un compte Stripe de test peut ne pas la supporter : dans ce cas, définir
+ * STRIPE_CURRENCY="eur" ou "usd" dans .env.
+ */
+export const STRIPE_CURRENCY = (process.env.STRIPE_CURRENCY || "tnd").toLowerCase();
+
+const TROIS_DECIMALES = new Set(["tnd", "bhd", "jod", "kwd", "omr"]);
 
 export function montantStripe(montantDt: number): number {
-  return Math.round(montantDt * 1000);
+  return Math.round(montantDt * (TROIS_DECIMALES.has(STRIPE_CURRENCY) ? 1000 : 100));
 }
 
 export function stripeConfigured(): boolean {
