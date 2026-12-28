@@ -2,8 +2,10 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { dt, fmtDate } from "@/lib/format";
+import { estLivraisonNabeul } from "@/lib/livraison";
 import AdminNav from "../components/AdminNav";
 import Flash from "../components/Flash";
+import { GraphiqueBarres, GraphiqueBarresHoriz, BLEU, ROUGE } from "../components/StatsCharts";
 import { marquerNotificationsLues, publierAnnonce, supprimerNotification } from "../actions/admin";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -33,6 +35,60 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
   const faibles = produits.filter((p) => p.quantiteStock <= p.seuilAlerte);
   const ruptures = faibles.filter((p) => p.quantiteStock <= 0).length;
   const presque = faibles.length - ruptures;
+
+  // Données des graphiques (14 derniers jours, statuts, top produits, zones)
+  const depuis = new Date();
+  depuis.setHours(0, 0, 0, 0);
+  depuis.setDate(depuis.getDate() - 13);
+  const [caJours, statuts, ventesProduits, livraisonsZones] = await Promise.all([
+    prisma.commande.findMany({
+      where: { paiementStatut: "PAYE", datePaiement: { gte: depuis } },
+      select: { datePaiement: true, total: true },
+    }),
+    prisma.commande.groupBy({ by: ["statut"], _count: { _all: true } }),
+    prisma.ligneCommande.findMany({
+      where: { commande: { paiementStatut: "PAYE", statut: { not: "ANNULEE" } } },
+      select: { quantite: true, produit: { select: { nom: true } } },
+    }),
+    prisma.livraison.findMany({ select: { gouvernorat: true, ville: true, adresseLivraison: true } }),
+  ]);
+
+  const cleJour = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const parJour = new Map<string, number>();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(depuis);
+    d.setDate(depuis.getDate() + i);
+    parJour.set(cleJour(d), 0);
+  }
+  for (const c of caJours) {
+    if (!c.datePaiement) continue;
+    const cle = cleJour(c.datePaiement);
+    parJour.set(cle, (parJour.get(cle) ?? 0) + c.total);
+  }
+  const ca14 = [...parJour.entries()].map(([cle, total]) => ({
+    label: cle.slice(8, 10) + "/" + cle.slice(5, 7),
+    value: Math.round(total * 100) / 100,
+    couleur: BLEU,
+  }));
+  const parStatut = statuts.map((s) => ({
+    label: s.statut.replace("_", " "),
+    value: s._count._all,
+    couleur: s.statut === "ANNULEE" ? ROUGE : BLEU,
+  }));
+  const quantitesProduits = new Map<string, number>();
+  for (const v of ventesProduits) {
+    quantitesProduits.set(v.produit.nom, (quantitesProduits.get(v.produit.nom) ?? 0) + v.quantite);
+  }
+  const topProduits = [...quantitesProduits.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([label, value], i) => ({ label, value, couleur: i % 2 === 0 ? BLEU : "#60a5fa" }));
+  const nbNabeul = livraisonsZones.filter((l) => estLivraisonNabeul(l)).length;
+  const zones = [
+    { label: "Zone Nabeul", value: nbNabeul, couleur: BLEU },
+    { label: "Hors Nabeul", value: livraisonsZones.length - nbNabeul, couleur: ROUGE },
+  ];
 
   return (
     <>
@@ -235,6 +291,53 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
             )}
           </div>
         </div>
+      </section>
+
+      <section style={{ marginTop: "1.8rem" }}>
+        <div className="section-head" style={{ marginTop: 0 }}>
+          <div>
+            <h2 style={{ margin: 0 }}>Exports comptables</h2>
+            <p className="muted small" style={{ margin: ".2rem 0 0" }}>
+              Téléchargez les commandes, ventes payées, états des stocks et mouvements en CSV (Excel) ou PDF.
+            </p>
+          </div>
+        </div>
+        <div className="export-grid">
+          {[
+            { type: "commandes", label: "Commandes" },
+            { type: "ventes", label: "Ventes" },
+            { type: "stocks", label: "Stocks" },
+            { type: "mouvements", label: "Mouvements de stock" },
+          ].map((r) => (
+            <div key={r.type} className="card export-card">
+              <strong>{r.label}</strong>
+              <div className="row" style={{ gap: ".4rem", marginTop: ".5rem" }}>
+                <a className="btn secondary small" href={`/admin/export?type=${r.type}&format=csv`}>
+                  CSV ↓
+                </a>
+                <a className="btn secondary small" href={`/admin/export?type=${r.type}&format=pdf`}>
+                  PDF ↓
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ marginTop: "1.8rem" }}>
+        <h2>Graphiques</h2>
+        <p className="muted small" style={{ marginTop: 0 }}>
+          Activité des 14 derniers jours et répartition des commandes et livraisons.
+        </p>
+        <GraphiqueBarres titre="Chiffre d’affaires encaissé (14 derniers jours)" items={ca14} unite="Montants en DT" />
+        <div className="two" style={{ marginTop: "1.2rem" }}>
+          <GraphiqueBarres titre="Commandes par statut" items={parStatut} unite="Nombre de commandes" />
+          <GraphiqueBarresHoriz titre="Zones de livraison" items={zones} />
+        </div>
+        <GraphiqueBarresHoriz
+          titre="Top produits vendus (unités)"
+          items={topProduits}
+        />
       </section>
     </>
   );

@@ -3,11 +3,11 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { PAGE_SIZE } from "@/lib/constants";
-import { dt } from "@/lib/format";
+import { dt, fmtDate } from "@/lib/format";
 import AdminNav from "../../components/AdminNav";
 import Flash from "../../components/Flash";
 import ConfirmButton from "../../components/ConfirmButton";
-import { creerCategorie, renommerCategorie, supprimerCategorie } from "../../actions/admin";
+import { ajusterStock, creerCategorie, renommerCategorie, supprimerCategorie } from "../../actions/admin";
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -21,7 +21,7 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
   const total = await prisma.produit.count({ where });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, pages);
-  const [produits, categories] = await Promise.all([
+  const [produits, categories, mouvements] = await Promise.all([
     prisma.produit.findMany({
       where,
       orderBy: { nom: "asc" },
@@ -32,6 +32,11 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
     prisma.categorie.findMany({
       orderBy: { nom: "asc" },
       include: { _count: { select: { produits: true } } },
+    }),
+    prisma.mouvementStock.findMany({
+      include: { produit: { select: { nom: true, codeStq: true } }, utilisateur: { select: { prenom: true, nom: true } } },
+      orderBy: { date: "desc" },
+      take: 40,
     }),
   ]);
   const lien = (p: number) => `/admin/produits?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
@@ -65,6 +70,7 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
               <th>Détail</th>
               <th>Gros (dès)</th>
               <th>Stock</th>
+              <th>Ajustement rapide</th>
               <th />
             </tr>
           </thead>
@@ -95,6 +101,22 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
                   ) : p.quantiteStock <= p.seuilAlerte ? (
                     <span className="badge warn">Faible</span>
                   ) : null}
+                </td>
+                <td>
+                  <form action={ajusterStock} className="stock-adjust">
+                    <input type="hidden" name="produitId" value={p.id} />
+                    <input
+                      name="quantite"
+                      type="number"
+                      min="0"
+                      step="1"
+                      defaultValue={p.quantiteStock}
+                      aria-label={`Stock de ${p.nom}`}
+                    />
+                    <button className="btn secondary small shrink" type="submit">
+                      Appliquer
+                    </button>
+                  </form>
                 </td>
                 <td>
                   <Link href={`/admin/produits/${p.id}`}>Modifier</Link>
@@ -174,6 +196,63 @@ export default async function AdminProduitsPage({ searchParams }: { searchParams
           Ajouter
         </button>
       </form>
+
+      <div className="section-head" style={{ marginTop: "1.8rem" }}>
+        <div>
+          <h2 style={{ margin: 0 }}>Historique des mouvements de stock</h2>
+          <p className="muted small" style={{ margin: ".2rem 0 0" }}>
+            Entrées, ventes, ajustements et annulations (40 derniers mouvements).
+          </p>
+        </div>
+        <a className="btn secondary small" href="/admin/export?type=mouvements&format=csv">
+          Exporter CSV ↓
+        </a>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Produit</th>
+              <th>Variation</th>
+              <th>Stock après</th>
+              <th>Motif</th>
+              <th>Utilisateur</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mouvements.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="muted">Aucun mouvement enregistré pour le moment.</td>
+              </tr>
+            ) : (
+              mouvements.map((m) => (
+                <tr key={m.id}>
+                  <td className="small">{fmtDate(m.date)}</td>
+                  <td>
+                    <span className={`badge ${m.type === "VENTE" || m.type === "AJUSTEMENT" ? "warn" : "ok"}`}>
+                      {m.type}
+                    </span>
+                  </td>
+                  <td>
+                    <strong>{m.produit.nom}</strong>
+                    <div className="muted small">{m.produit.codeStq}</div>
+                  </td>
+                  <td className={m.quantite > 0 ? "ok" : "bad-amount"}>
+                    <strong>{m.quantite > 0 ? `+${m.quantite}` : m.quantite}</strong>
+                  </td>
+                  <td>{m.stockApres}</td>
+                  <td className="small muted">{m.motif ?? "—"}</td>
+                  <td className="small muted">
+                    {m.utilisateur ? `${m.utilisateur.prenom} ${m.utilisateur.nom}` : "Système"}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

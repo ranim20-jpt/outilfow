@@ -25,11 +25,15 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "@types/pdfkit": "^0.17.7",
+    "@types/qrcode": "^1.5.6",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.0",
     "leaflet": "^1.9.4",
     "next": "^15.5.0",
     "nodemailer": "^10.6.2",
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

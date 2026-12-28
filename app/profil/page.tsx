@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flash from "../components/Flash";
+import MotDePasseChamp from "../components/MotDePasseChamp";
 import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES, ROLE_LABELS, type Role } from "@/lib/constants";
 import { modifierProfil } from "../actions/auth";
@@ -69,10 +70,14 @@ export default async function ProfilPage({ searchParams }: { searchParams: SP })
             </label>
           </div>
         )}
-        <label>
-          Nouveau mot de passe (laisser vide pour ne pas changer)
-          <input type="password" name="nouveauMotDePasse" minLength={6} autoComplete="new-password" />
-        </label>
+        <MotDePasseChamp
+          id="profil-nouveau-mot-de-passe"
+          name="nouveauMotDePasse"
+          label="Nouveau mot de passe (laisser vide pour ne pas changer)"
+          autoComplete="new-password"
+          minLength={6}
+          required={false}
+        />
         <button className="btn" type="submit">
           Enregistrer
         </button>

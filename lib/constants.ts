@@ -80,6 +80,9 @@ export const GOUVERNORATS = [
 
 export const GOUVERNORAT_NABEUL = "Nabeul";
 
+// Position de la quincaillerie (point de départ de la tournée)
+export const ENTREPRISE_GPS = { latitude: 36.456, longitude: 10.737 };
+
 export type Option = { value: string; label: string };
 
 export const STATUTS_LIVRAISON: readonly Option[] = [

@@ -1,11 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { imageProduit } from "../lib/images";
 
 const prisma = new PrismaClient();
-
-function imageProduit(id: number, categorieId: number): string {
-  return `https://picsum.photos/seed/outilflow-${categorieId}-${id}/800/600`;
-}
 
 async function main() {
   // 1) Mettre à jour les photos de tous les produits (remplace les URLs externes cassées)

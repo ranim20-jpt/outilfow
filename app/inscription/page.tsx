@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flash from "../components/Flash";
+import MotDePasseChamp from "../components/MotDePasseChamp";
 import { inscription } from "../actions/auth";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -43,14 +44,8 @@ export default async function InscriptionPage({ searchParams }: { searchParams: 
           <input name="adresse" placeholder="Utilisée par défaut pour les livraisons" />
         </label>
         <div className="row">
-          <label>
-            Mot de passe
-            <input type="password" name="motDePasse" required minLength={6} autoComplete="new-password" />
-          </label>
-          <label>
-            Confirmation
-            <input type="password" name="confirmation" required minLength={6} autoComplete="new-password" />
-          </label>
+          <MotDePasseChamp id="inscription-mot-de-passe" name="motDePasse" label="Mot de passe" autoComplete="new-password" minLength={6} />
+          <MotDePasseChamp id="inscription-confirmation" name="confirmation" label="Confirmation" autoComplete="new-password" minLength={6} />
         </div>
         <fieldset style={{ border: "1px dashed var(--line)", borderRadius: 10 }}>
           <legend className="muted small">Uniquement pour un compte professionnel</legend>

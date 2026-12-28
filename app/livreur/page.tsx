@@ -1,10 +1,13 @@
 import type { Livraison, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { STATUTS_LIVRAISON, labelOf } from "@/lib/constants";
+import { ENTREPRISE_GPS, STATUTS_LIVRAISON, labelOf } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
+import { ordonnerTournee } from "@/lib/geo";
 import { estLivraisonNabeul } from "@/lib/livraison";
+import { contenuQrLigne } from "@/lib/qr";
 import Flash from "../components/Flash";
+import ScannerQr from "../components/ScannerQr";
 import { majStatutLivraison, prendreEnCharge } from "../actions/livreur";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -106,6 +109,11 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
   const aNabeul = aFaire.filter((l) => estLivraisonNabeul(l));
   const horsNabeul = aFaire.filter((l) => !estLivraisonNabeul(l));
 
+  const tournee = ordonnerTournee(
+    aFaire.map((l) => ({ ...l, zoneNabeul: estLivraisonNabeul(l) })),
+    ENTREPRISE_GPS,
+  );
+
   const badgeStatut = (statut: string) =>
     statut === "ECHEC" ? "bad" : statut === "EN_COURS" ? "warn" : statut === "LIVREE" ? "ok" : "";
 
@@ -148,6 +156,23 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
         Total commande : {dt(l.commande.total)}
         {l.dateAffectation && ` · affectée le ${fmtDate(l.dateAffectation)}`}
       </p>
+      {!terminee(l.statut) && (
+        <ScannerQr
+          livraisonId={l.id}
+          attendus={l.commande.lignes.map((x) => ({
+            code: contenuQrLigne({ commandeId: l.commandeId, ligneId: x.id, codeStq: x.produit.codeStq }),
+            label: `${x.quantite} × ${x.produit.nom}`,
+          }))}
+          scannes={(() => {
+            try {
+              const parsed = l.codesScannes ? JSON.parse(l.codesScannes) : [];
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          })()}
+        />
+      )}
       {!terminee(l.statut) && (
         <form action={majStatutLivraison} className="row">
           <input type="hidden" name="livraisonId" value={l.id} />
@@ -220,6 +245,73 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
     <>
       <h1>Mes livraisons</h1>
       <Flash error={sp.error} ok={sp.ok} />
+
+      <section className="card tournee">
+        <div className="row space" style={{ alignItems: "center" }}>
+          <div>
+            <h2 style={{ margin: 0 }}>Tournée du jour ({tournee.length})</h2>
+            <p className="muted small" style={{ margin: ".25rem 0 0" }}>
+              Zone Nabeul d’abord, puis trajet optimisé par proximité GPS depuis la quincaillerie.
+            </p>
+          </div>
+          {tournee.length > 0 && (
+            <a
+              className="btn secondary small shrink"
+              href={`https://www.google.com/maps/dir/?api=1&origin=${ENTREPRISE_GPS.latitude},${ENTREPRISE_GPS.longitude}&destination=${
+                tournee[tournee.length - 1].item.latitude !== null && tournee[tournee.length - 1].item.longitude !== null
+                  ? `${tournee[tournee.length - 1].item.latitude},${tournee[tournee.length - 1].item.longitude}`
+                  : encodeURIComponent(tournee[tournee.length - 1].item.adresseLivraison)
+              }`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ouvrir l’itinéraire complet ↗
+            </a>
+          )}
+        </div>
+        {tournee.length === 0 ? (
+          <p className="muted small" style={{ margin: "1rem 0 0" }}>Aucune livraison en cours dans votre tournée.</p>
+        ) : (
+          <ol className="tournee-list">
+            {tournee.map(({ item: l, distanceKm: d }, index) => {
+              const point =
+                l.latitude !== null && l.longitude !== null ? `${l.latitude},${l.longitude}` : null;
+              return (
+                <li key={l.id} className="tournee-stop">
+                  <span className="tournee-num">{index + 1}</span>
+                  <div style={{ flex: 1 }}>
+                    <strong>
+                      {l.commande.user.prenom} {l.commande.user.nom}
+                    </strong>{" "}
+                    <span className="muted small">· Commande #{l.commandeId}</span>
+                    <div className="small">
+                      {l.ville || l.gouvernorat || "Zone non précisée"} — {l.adresseLivraison}
+                    </div>
+                    <div className="muted small">
+                      {point ? `GPS ${point}` : "Position GPS non fournie"}
+                      {d !== null && ` · ${d.toFixed(1)} km depuis le point précédent`}
+                    </div>
+                  </div>
+                  <a
+                    className="btn secondary small shrink"
+                    href={
+                      point
+                        ? `https://www.google.com/maps/dir/?api=1&destination=${point}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            [l.adresseLivraison, l.ville, l.gouvernorat, "Tunisie"].filter(Boolean).join(", "),
+                          )}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Itinéraire ↗
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
 
       <h2>Nouvelles livraisons à prendre ({disponibles.length})</h2>
       <p className="muted small">

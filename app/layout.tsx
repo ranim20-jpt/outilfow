@@ -7,9 +7,15 @@ export const metadata: Metadata = {
   description: "Plateforme web de vente en gros et au détail, gestion et livraison.",
 };
 
+// Appliqué avant le premier rendu pour éviter tout clignotement au chargement.
+const themeInitial = `try{var t=localStorage.getItem('outilflow-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitial }} />
+      </head>
       <body>
         <Header />
         <main className="container">{children}</main>

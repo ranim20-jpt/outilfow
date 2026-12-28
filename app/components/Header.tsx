@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { CLIENT_ROLES, type Role } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
 import NotifDropdown from "./NotifDropdown";
+import ThemeToggle from "./ThemeToggle";
 import { deconnexion } from "../actions/auth";
 
 function Icon({ d, paths }: { d?: string; paths?: string[] }) {
@@ -19,6 +20,7 @@ const icons = {
   panier: { paths: ["M6 6h15l-1.5 8.5H7.5L6 6z", "M6 6 5 3H2", "M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"] },
   commandes: { paths: ["M7 4h7l4 4v12H7z", "M14 4v4h4", "M10 12h5", "M10 16h5"] },
   avis: { paths: ["M12 3.5 14.9 9l5.6.4-4.3 3.6 1.4 5.5L12 15.4 6.4 18.5 7.8 13 3.5 9.4 9.1 9z"] },
+  favoris: { paths: ["M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"] },
   reclamation: { paths: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "M12 7v3", "M12 13h.01"] },
   retour: { paths: ["M3 10h10a4 4 0 0 1 0 8H9", "M7 6 3 10l4 4"] },
   admin: { paths: ["M4 13h4v7H4z", "M10 9h4v11h-4z", "M16 4h4v16h-4z"] },
@@ -100,6 +102,10 @@ export default async function Header() {
                   <Icon {...icons.commandes} />
                   <span className="sr-only">Mes commandes</span>
                 </Link>
+                <Link href="/favoris" className="icon-link" title="Mes favoris" aria-label="Mes favoris">
+                  <Icon {...icons.favoris} />
+                  <span className="sr-only">Mes favoris</span>
+                </Link>
                 <Link href="/avis" className="icon-link" title="Mes avis" aria-label="Mes avis">
                   <Icon {...icons.avis} />
                   <span className="sr-only">Mes avis</span>
@@ -160,6 +166,7 @@ export default async function Header() {
           </div>
         </nav>
         <div className="nav icon-nav nav-account" aria-label="Compte">
+          <ThemeToggle />
           {s ? (
             <>
               <Link href="/profil" className="icon-link" title={nom ?? "Profil"} aria-label="Profil">

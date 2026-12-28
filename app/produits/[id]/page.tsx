@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { CLIENT_ROLES } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import { promoAffichee } from "@/lib/pricing";
+import BoutonFavori from "../../components/BoutonFavori";
 import Countdown from "../../components/Countdown";
 import Flash from "../../components/Flash";
 import StockBadge from "../../components/StockBadge";
@@ -35,6 +36,9 @@ export default async function ProduitPage({ params, searchParams }: Props) {
   const commandable = produit.prixDetail !== null && produit.quantiteStock > 0;
   const promo = promoAffichee(produit.venteFlash, produit.prixDetail);
   const monAvis = session ? produit.avis.find((a) => a.userId === session.id) : null;
+  const estFavori = isClient
+    ? !!(await prisma.favori.findUnique({ where: { userId_produitId: { userId: session!.id, produitId: produit.id } } }))
+    : false;
   const noteMoyenne =
     produit.avis.length > 0
       ? Math.round((produit.avis.reduce((s, a) => s + a.note, 0) / produit.avis.length) * 10) / 10
@@ -58,8 +62,15 @@ export default async function ProduitPage({ params, searchParams }: Props) {
             </div>
           )}
           <div>
-            <span className="chip">{produit.categorie.nom}</span>
-            <h1 style={{ marginTop: ".5rem", marginBottom: ".35rem" }}>{produit.nom}</h1>
+            <div className="row space" style={{ alignItems: "flex-start", gap: ".75rem" }}>
+              <div>
+                <span className="chip">{produit.categorie.nom}</span>
+                <h1 style={{ marginTop: ".5rem", marginBottom: ".35rem" }}>{produit.nom}</h1>
+              </div>
+              {isClient && (
+                <BoutonFavori produitId={produit.id} favori={estFavori} retour={`/produits/${produit.id}`} />
+              )}
+            </div>
             <p className="muted" style={{ margin: 0 }}>
               {produit.description || "Article de quincaillerie."} · Unité de vente : {produit.unite}
             </p>

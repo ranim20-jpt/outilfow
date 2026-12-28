@@ -5,7 +5,7 @@ import { PAGE_SIZE, ROLE_LABELS, STATUTS_COMMANDE, STATUTS_LIVRAISON, type Role 
 import { dt, fmtDate } from "@/lib/format";
 import AdminNav from "../../components/AdminNav";
 import Flash from "../../components/Flash";
-import { affecterLivreur, changerStatutCommande, changerStatutLivraisonAdmin } from "../../actions/admin";
+import { affecterLivreur, changerStatutCommande, changerStatutLivraisonAdmin, relancerPaiement } from "../../actions/admin";
 import { marquerPaye } from "../../actions/paiement";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -76,6 +76,14 @@ export default async function AdminCommandesPage({ searchParams }: { searchParam
                             Marquer payé
                           </button>
                         </form>
+                        {c.statut !== "ANNULEE" && (
+                          <form action={relancerPaiement}>
+                            <input type="hidden" name="commandeId" value={c.id} />
+                            <button className="btn secondary small" type="submit">
+                              Rappel paiement ✉
+                            </button>
+                          </form>
+                        )}
                       </>
                     )}
                   </div>

@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES, ENTREPRISE, MODES_PAIEMENT, TVA_TAUX, labelOf } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import { montantHT } from "@/lib/facture";
+import { contenuQrLigne, qrSvg } from "@/lib/qr";
 import Flash from "../../../components/Flash";
 import PrintButton from "../../../components/PrintButton";
 
@@ -28,6 +29,7 @@ export default async function FacturePage({ params, searchParams }: Props) {
       user: true,
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
       livraison: true,
+      codePromo: true,
     },
   });
   if (!commande) notFound();
@@ -47,6 +49,17 @@ export default async function FacturePage({ params, searchParams }: Props) {
   const totalHT = montantHT(totalTTC);
   const tva = Math.round((totalTTC - totalHT) * 1000) / 1000;
   const datePaiement = commande.datePaiement ?? commande.dateCommande;
+  const qrParLigne = new Map<number, string>();
+  await Promise.all(
+    commande.lignes.map(async (l) => {
+      const texte = contenuQrLigne({
+        commandeId: commande.id,
+        ligneId: l.id,
+        codeStq: l.produit.codeStq,
+      });
+      qrParLigne.set(l.id, await qrSvg(texte, 68));
+    }),
+  );
 
   return (
     <>
@@ -117,6 +130,7 @@ export default async function FacturePage({ params, searchParams }: Props) {
               <th className="num">Qté</th>
               <th className="num">Prix unitaire</th>
               <th className="num">Montant</th>
+              <th className="facture-qr-th">QR produit</th>
             </tr>
           </thead>
           <tbody>
@@ -137,6 +151,13 @@ export default async function FacturePage({ params, searchParams }: Props) {
                 <td className="num">{l.quantite}</td>
                 <td className="num">{dt(l.prixUnitaire)}</td>
                 <td className="num">{dt(l.sousTotal)}</td>
+                <td className="facture-qr-cell">
+                  <div
+                    className="facture-qr"
+                    dangerouslySetInnerHTML={{ __html: qrParLigne.get(l.id) ?? "" }}
+                  />
+                  <span className="muted small">à scanner</span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -147,6 +168,12 @@ export default async function FacturePage({ params, searchParams }: Props) {
             <span>Sous-total articles</span>
             <span>{dt(sousTotal)}</span>
           </div>
+          {commande.remisePromo > 0 && (
+            <div className="promo-line">
+              <span>Remise code promo {commande.codePromo ? `(${commande.codePromo.code})` : ""}</span>
+              <span>-{dt(commande.remisePromo)}</span>
+            </div>
+          )}
           {frais > 0 && (
             <div>
               <span>Frais de livraison</span>

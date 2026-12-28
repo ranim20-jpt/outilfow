@@ -59,7 +59,7 @@ function Bars({
             <span className="small" style={{ fontWeight: 600 }}>{it.label}</span>
             <span className="small muted">{fmt(it.value)}{it.hint ? ` ${it.hint}` : ""}</span>
           </div>
-          <div style={{ height: 12, background: "#e6eef3", borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ height: 12, background: "var(--chart-grid)", borderRadius: 999, overflow: "hidden" }}>
             <div
               style={{
                 width: `${Math.max(4, (it.value / max) * 100)}%`,
@@ -105,7 +105,7 @@ function CompareBars({
           const bw = (r.b / max) * plotW;
           return (
             <g key={r.label}>
-              <text x={left - 10} y={y + 11} textAnchor="end" fontSize="12" fill="#334a58">{r.label}</text>
+              <text x={left - 10} y={y + 11} textAnchor="end" fontSize="12" fill="var(--chart-label)">{r.label}</text>
               <rect x={left} y={y} width={Math.max(2, aw)} height={barH} rx="6" fill="#2563eb" />
               <text x={left + aw + 6} y={y + 11} fontSize="11" fill="#2563eb">{fmt(r.a)}</text>
               <rect x={left} y={y + 20} width={Math.max(2, bw)} height={barH} rx="6" fill="#ef4444" />
@@ -133,7 +133,7 @@ function LineChart({
   const x = (i: number) => pad.l + (i * pw) / Math.max(points.length - 1, 1);
   const path = (key: "observed" | "predicted") =>
     points.map((p, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(maxY * t));
+  const ticks = [...new Set([0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(maxY * t)))].sort((a, b) => a - b);
   return (
     <div className="card" style={{ padding: "1rem" }}>
       <div className="row space" style={{ marginBottom: ".5rem", gap: "1rem", flexWrap: "wrap" }}>
@@ -144,10 +144,10 @@ function LineChart({
         </div>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label="Observé vs prédit">
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="#e6eef3" />
-            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6b7c86">{t}</text>
+        {ticks.map((t, i) => (
+          <g key={`${t}-${i}`}>
+            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" />
+            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--chart-label)">{t}</text>
           </g>
         ))}
         <path d={path("observed")} fill="none" stroke="#2563eb" strokeWidth="2.5" />
@@ -157,7 +157,7 @@ function LineChart({
             <circle cx={x(i)} cy={y(p.observed)} r="3" fill="#2563eb" />
             <circle cx={x(i)} cy={y(p.predicted)} r="3" fill="#ef4444" />
             {i % 2 === 0 && (
-              <text x={x(i)} y={h - 10} textAnchor="middle" fontSize="9" fill="#6b7c86">
+              <text x={x(i)} y={h - 10} textAnchor="middle" fontSize="9" fill="var(--chart-label)">
                 {p.label}
               </text>
             )}
@@ -228,20 +228,20 @@ export default async function MLPage() {
         ) : (
           <>
             <div className="grid stats" style={{ marginTop: "1rem" }}>
-              <div className="stat" style={{ background: "#f7fbfd" }}>
+              <div className="stat" style={{ background: "var(--soft)" }}>
                 <div className="muted small">Lignes</div>
                 <strong style={{ fontSize: "1.35rem" }}>{demande.lignes}</strong>
               </div>
-              <div className="stat" style={{ background: "#f7fbfd" }}>
+              <div className="stat" style={{ background: "var(--soft)" }}>
                 <div className="muted small">Période</div>
                 <strong>{demande.periode.debut}</strong>
                 <div className="muted small">au {demande.periode.fin}</div>
               </div>
-              <div className="stat" style={{ background: "#f7fbfd" }}>
+              <div className="stat" style={{ background: "var(--soft)" }}>
                 <div className="muted small">Ateliers</div>
                 <strong>{demande.ateliers.join(", ")}</strong>
               </div>
-              <div className="stat" style={{ background: "#f7fbfd" }}>
+              <div className="stat" style={{ background: "var(--soft)" }}>
                 <div className="muted small">Types d&apos;outils</div>
                 <strong>{demande.types_outils.length}</strong>
                 <div className="muted small">{demande.types_outils.join(", ")}</div>

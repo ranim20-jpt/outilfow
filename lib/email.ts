@@ -32,6 +32,8 @@ function factureHtml(c: {
   modeRecuperation: string;
   modePaiement: string | null;
   total: number;
+  remisePromo: number;
+  codePromo: string | null;
   user: { prenom: string; nom: string; email: string; telephone: string | null; adresse: string | null; raisonSociale: string | null; matriculeFiscale: string | null };
   lignes: { quantite: number; prixUnitaire: number; sousTotal: number; produit: { nom: string; codeStq: string; unite: string } }[];
   livraison: { adresseLivraison: string; ville: string | null; gouvernorat: string | null; fraisLivraison: number } | null;
@@ -75,6 +77,7 @@ function factureHtml(c: {
       </table>
       <table style="width:320px;max-width:100%;margin-left:auto;margin-top:16px;font-size:14px;border-collapse:collapse">
         <tr><td style="padding:4px 0;color:#6b7280">Sous-total</td><td style="padding:4px 0;text-align:right">${dt(sousTotal)}</td></tr>
+        ${c.remisePromo > 0 ? `<tr><td style="padding:4px 0;color:#1d4ed8">Remise ${escapeHtml(c.codePromo ?? "")}</td><td style="padding:4px 0;text-align:right;color:#1d4ed8">-${dt(c.remisePromo)}</td></tr>` : ""}
         ${frais > 0 ? `<tr><td style="padding:4px 0;color:#6b7280">Frais de livraison</td><td style="padding:4px 0;text-align:right">${dt(frais)}</td></tr>` : ""}
         <tr><td style="padding:4px 0;color:#6b7280">Total HT</td><td style="padding:4px 0;text-align:right">${dt(totalHT)}</td></tr>
         <tr><td style="padding:4px 0;color:#6b7280">TVA ${Math.round(TVA_TAUX * 100)}% (incluse)</td><td style="padding:4px 0;text-align:right">${dt(tva)}</td></tr>
@@ -199,6 +202,7 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
       user: true,
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
       livraison: true,
+      codePromo: true,
     },
   });
   if (!c) return { sent: false, reason: "Commande introuvable." };
@@ -214,6 +218,8 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
     modeRecuperation: c.modeRecuperation,
     modePaiement: c.modePaiement,
     total: c.total,
+    remisePromo: c.remisePromo,
+    codePromo: c.codePromo?.code ?? null,
     user: c.user,
     lignes: c.lignes,
     livraison: c.livraison,
@@ -235,4 +241,74 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
   });
 
   return { sent: true };
+}
+
+function modeleNotification(html: string): string {
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f8;font-family:Arial,sans-serif;color:#1f2937">
+  <div style="max-width:620px;margin:24px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden">
+    <div style="padding:24px;background:#0e2a3a;color:#fff">
+      <h1 style="margin:0 0 4px;font-size:22px">${escapeHtml(ENTREPRISE.nom)}</h1>
+      <div style="font-size:13px;opacity:.9">${escapeHtml(ENTREPRISE.adresse)} · ${escapeHtml(ENTREPRISE.telephone)}</div>
+    </div>
+    <div style="padding:24px">${html}</div>
+    <div style="padding:14px 24px;background:#f6f8fa;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb">
+      Cet e-mail a été envoyé automatiquement par OutilFlow.
+    </div>
+  </div></body></html>`;
+}
+
+async function envoyerMessageCommande(params: {
+  commandeId: number;
+  sujet: string;
+  intro: string;
+  bouton: string;
+}): Promise<EnvoiResult> {
+  const cfg = smtpConfig();
+  if (!cfg) return { sent: false, reason: "Configuration SMTP manquante (SMTP_HOST/SMTP_FROM)." };
+  const c = await prisma.commande.findUnique({ where: { id: params.commandeId }, include: { user: true } });
+  if (!c) return { sent: false, reason: "Commande introuvable." };
+  const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const lien = `${appUrl}/commandes/${c.id}`;
+  const html = modeleNotification(`
+    <p style="margin:0 0 12px">Bonjour ${escapeHtml(c.user.prenom)} ${escapeHtml(c.user.nom)},</p>
+    <p style="margin:0 0 18px">${escapeHtml(params.intro)}</p>
+    <p style="margin:0 0 18px"><a href="${escapeHtml(lien)}" style="display:inline-block;background:#c2620f;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700">${escapeHtml(params.bouton)}</a></p>
+    <p style="margin:0;color:#6b7280;font-size:13px">Référence : commande #${c.id} · Total : ${dt(c.total)}</p>
+  `);
+  const transport = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: cfg.auth,
+  });
+  await transport.sendMail({
+    from: cfg.from,
+    to: c.user.email,
+    subject: `${params.sujet} - Commande #${c.id} - ${ENTREPRISE.nom}`,
+    html,
+    text: `Bonjour ${c.user.prenom} ${c.user.nom},\n\n${params.intro}\n\n${lien}\n\n${ENTREPRISE.nom}`,
+  });
+  return { sent: true };
+}
+
+/** Relance automatique lorsque la commande est prête (retrait ou livraison). */
+export async function envoyerEmailCommandePrete(commandeId: number): Promise<EnvoiResult> {
+  return envoyerMessageCommande({
+    commandeId,
+    sujet: "Votre commande est prête",
+    intro:
+      "Votre commande est prête. Vous pouvez consulter son statut et procéder au paiement en ligne depuis votre espace client.",
+    bouton: "Voir ma commande",
+  });
+}
+
+/** Rappel de paiement pour une commande non encore acquittée. */
+export async function envoyerEmailRappelPaiement(commandeId: number): Promise<EnvoiResult> {
+  return envoyerMessageCommande({
+    commandeId,
+    sujet: "Rappel : paiement de votre commande",
+    intro:
+      "Nous vous rappelons que votre commande n'est pas encore payée. Réglez-la en ligne ou lors de la livraison / du retrait pour obtenir votre facture.",
+    bouton: "Payer ma commande",
+  });
 }

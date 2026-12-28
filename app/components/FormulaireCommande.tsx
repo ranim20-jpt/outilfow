@@ -20,9 +20,15 @@ type Paiement = "EN_LIGNE" | "A_LA_LIVRAISON" | "";
 export default function FormulaireCommande({
   sousTotal,
   adresse,
+  remisePromo,
+  totalArticles,
+  codePromo,
 }: {
   sousTotal: string;
   adresse: string;
+  remisePromo?: string;
+  totalArticles?: string;
+  codePromo?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>("");
   const [paiement, setPaiement] = useState<Paiement>("");
@@ -129,13 +135,32 @@ export default function FormulaireCommande({
         </>
       )}
 
-      <p className="muted" style={{ margin: 0 }}>
-        Sous-total : {sousTotal}.
-        {mode === "LIVRAISON"
-          ? ` Frais de livraison : ${dt(FRAIS_LIVRAISON)}.`
-          : " Les frais de livraison sont ajoutés si vous choisissez la livraison."}
-        {paiement === "EN_LIGNE" && " Vous serez redirigé vers le paiement pour obtenir votre facture."}
-      </p>
+      <div className="resume-total small">
+        <div><span>Sous-total articles</span><span>{sousTotal}</span></div>
+        {remisePromo && (
+          <div className="promo-line">
+            <span>Code promo {codePromo ? `(${codePromo})` : ""}</span>
+            <span>-{remisePromo}</span>
+          </div>
+        )}
+        <div><span>Total articles</span><strong>{totalArticles ?? sousTotal}</strong></div>
+        <div>
+          <span>Frais de livraison</span>
+          <span>{mode === "LIVRAISON" ? dt(FRAIS_LIVRAISON) : "Gratuit (retrait)"}</span>
+        </div>
+        <div className="resume-grand">
+          <span>Total estimé</span>
+          <strong>
+            {dt(
+              Math.max(
+                0,
+                (parseFloat(totalArticles ?? sousTotal) || 0) +
+                  (mode === "LIVRAISON" ? FRAIS_LIVRAISON : 0),
+              ),
+            )}
+          </strong>
+        </div>
+      </div>
       <button className="btn" type="submit">
         {paiement === "EN_LIGNE" ? "Valider et payer" : "Valider la commande"}
       </button>

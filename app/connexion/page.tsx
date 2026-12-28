@@ -23,8 +23,6 @@ export default async function ConnexionPage({ searchParams }: { searchParams: SP
         </button>
         <p className="muted small">
           <Link href="/mot-de-passe-oublie">Mot de passe oublié ? Réinitialiser</Link>
-          {" · "}
-          <Link href="/profil">Modifier mon mot de passe</Link>
         </p>
         <p className="muted small">
           Pas encore de compte ? <Link href="/inscription">Créer un compte</Link>

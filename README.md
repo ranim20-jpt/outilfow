@@ -9,14 +9,23 @@ Prérequis : Node.js 20 ou plus récent.
 
 ```bash
 npm install            # installe les dépendances et génère le client Prisma
-npm run setup          # crée la base SQLite (prisma db push) puis importe le catalogue (seed)
+copy .env.example .env # (ou cp .env.example .env) configuration locale
 npm run dev            # http://localhost:3000
 ```
 
-Le fichier `.env` contient `DATABASE_URL` et `AUTH_SECRET` (valeur de développement).
+La base de démonstration `prisma/dev.db` et les **211 photos produits** (`public/produits/`) sont
+versionnées : un clone affiche donc les mêmes produits, photos, commandes, livraisons, ventes flash,
+codes promo et comptes que la base de développement, sans aucune étape d’import.
+
+Le fichier `.env` contient `DATABASE_URL`, `AUTH_SECRET` et, si souhaité, les paramètres SMTP pour
+l’envoi des e-mails. Il n’est pas versionné : copie `.env.example` vers `.env` sur un clone.
 Avant un vrai déploiement, remplace `AUTH_SECRET` par une longue valeur aléatoire (`openssl rand -base64 32`).
 
-> `npm run setup` (le seed) **réinitialise toute la base**. À n’utiliser qu’en développement.
+Pour repartir d’une base vierge : `npm run setup` (`prisma db push` puis `prisma db seed`).
+Le seed lit `public/produits/` et rattache à chaque article sa photo `public/produits/<id>-....jpg`
+(avec image de repli si le fichier est absent).
+
+> `npm run setup` (le seed) **réinitialise toute la base et efface les commandes de démonstration**.
 
 ## Comptes de démonstration
 

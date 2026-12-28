@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { GOUVERNORAT_NABEUL } from "@/lib/constants";
 import { numeroFacture } from "@/lib/facture";
+import { enregistrerHistoriqueCommande } from "@/lib/historique";
 
 /** Retire les accents et la casse pour comparer des libellés saisis librement. */
 export function normaliser(s: string): string {
@@ -61,6 +62,13 @@ export async function changerStatutLivraison(
   }
   await tx.livraison.update({ where: { id: livraisonId }, data: { statut } });
   await tx.historiqueLivraison.create({ data: { livraisonId, statut } });
+  if (statut === "EN_COURS") {
+    await enregistrerHistoriqueCommande(tx, l.commandeId, "EN_LIVRAISON");
+    await tx.commande.updateMany({
+      where: { id: l.commandeId, statut: "EN_ATTENTE" },
+      data: { statut: "EN_PREPARATION" },
+    });
+  }
   if (statut === "LIVREE") {
     const datePaiement = l.commande.datePaiement ?? new Date();
     await tx.commande.update({
@@ -73,11 +81,14 @@ export async function changerStatutLivraison(
         numeroFacture: l.commande.numeroFacture ?? numeroFacture(l.commandeId, datePaiement),
       },
     });
+    await enregistrerHistoriqueCommande(tx, l.commandeId, "LIVREE");
+    await enregistrerHistoriqueCommande(tx, l.commandeId, "PAYE");
   } else if (statut === "EN_PREPARATION") {
     await tx.commande.updateMany({
       where: { id: l.commandeId, statut: "EN_ATTENTE" },
       data: { statut: "EN_PREPARATION" },
     });
+    await enregistrerHistoriqueCommande(tx, l.commandeId, "EN_PREPARATION");
   }
   return l.commandeId;
 }

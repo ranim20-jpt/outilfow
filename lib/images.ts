@@ -1,10 +1,31 @@
+import fs from "node:fs";
+import path from "node:path";
+
 /**
- * Renvoie une URL de photo pour un produit. Chaque article obtient une image
- * stable et distincte (seed) afin que tous les produits aient un visuel.
- * Une image personnalisée enregistrée en base est prioritaire côté affichage.
+ * Photos locales versionnées dans public/produits (nommées `<id>-....jpg`).
+ * Le seed s'en sert pour attribuer à chaque produit sa vraie photo, y compris
+ * sur un clone frais où la base SQLite n'est pas versionnée.
  */
+let cachePhotos: string[] | null = null;
+
+function photosLocales(): string[] {
+  if (cachePhotos) return cachePhotos;
+  const dossier = path.join(process.cwd(), "public", "produits");
+  try {
+    cachePhotos = fs
+      .readdirSync(dossier)
+      .filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  } catch {
+    cachePhotos = [];
+  }
+  return cachePhotos;
+}
+
 export function imageProduit(id: number, categorieId: number): string {
-  return `https://picsum.photos/seed/outilflow-${categorieId}-${id}/800/600`;
+  const fichier = photosLocales().find((f) => f.startsWith(`${id}-`));
+  return fichier
+    ? `/produits/${fichier}`
+    : `https://picsum.photos/seed/outilflow-${categorieId}-${id}/800/600`;
 }
 
 /** Image d'illustration pour une catégorie. */

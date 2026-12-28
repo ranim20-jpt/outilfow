@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES } from "@/lib/constants";
 import { numeroFacture } from "@/lib/facture";
+import { enregistrerHistoriqueCommande } from "@/lib/historique";
+import { envoyerEmailFacture } from "@/lib/email";
 import { back, fstr } from "@/lib/utils";
 
 const MOIS = /^(0[1-9]|1[0-2])\/(\d{2})$/;
@@ -54,9 +56,11 @@ export async function payerCommande(fd: FormData) {
       numeroFacture: commande.numeroFacture ?? numeroFacture(commande.id, datePaiement),
     },
   });
+  await enregistrerHistoriqueCommande(prisma, commande.id, "PAYE", datePaiement);
+  await envoyerEmailFacture(commande.id).catch(() => null);
 
   redirect(
-    `/commandes/${commande.id}/facture?ok=${encodeURIComponent("Paiement accepté. Votre facture est prête.")}`,
+    `/commandes/${commande.id}/facture?ok=${encodeURIComponent("Paiement accepté. Votre facture est prête et a été envoyée par e-mail.")}`,
   );
 }
 
@@ -81,5 +85,7 @@ export async function marquerPaye(fd: FormData) {
       numeroFacture: commande.numeroFacture ?? numeroFacture(commande.id, datePaiement),
     },
   });
-  back("/admin/commandes", `Commande #${commande.id} marquée comme payée.`, "ok");
+  await enregistrerHistoriqueCommande(prisma, commande.id, "PAYE", datePaiement);
+  await envoyerEmailFacture(commande.id).catch(() => null);
+  back("/admin/commandes", `Commande #${commande.id} marquée comme payée. Facture envoyée au client.`, "ok");
 }

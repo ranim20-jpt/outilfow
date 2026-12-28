@@ -4,9 +4,10 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ROLES, STATUTS_COMMANDE, STATUTS_LIVRAISON } from "@/lib/constants";
-import { envoyerEmailBienvenue, envoyerEmailFacture } from "@/lib/email";
+import { envoyerEmailBienvenue, envoyerEmailCommandePrete, envoyerEmailFacture, envoyerEmailRappelPaiement } from "@/lib/email";
+import { enregistrerHistoriqueCommande } from "@/lib/historique";
 import { changerStatutLivraison } from "@/lib/livraison";
-import { notifierStock } from "@/lib/stock";
+import { enregistrerMouvementStock, notifierStock } from "@/lib/stock";
 import { back, fnum, fstr } from "@/lib/utils";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,11 +49,66 @@ export async function enregistrerProduit(fd: FormData) {
     actif: fd.get("actif") === "on",
   };
 
-  const produit = id
-    ? await prisma.produit.update({ where: { id }, data })
-    : await prisma.produit.create({ data });
+  const produit = await prisma.$transaction(async (tx) => {
+    if (id) {
+      const avant = await tx.produit.findUnique({ where: { id } });
+      const p = await tx.produit.update({ where: { id }, data });
+      if (avant && avant.quantiteStock !== p.quantiteStock) {
+        await enregistrerMouvementStock(tx, {
+          produitId: p.id,
+          type: "AJUSTEMENT",
+          quantite: p.quantiteStock - avant.quantiteStock,
+          stockApres: p.quantiteStock,
+          motif: "Modification du produit",
+        });
+      }
+      return p;
+    }
+    const p = await tx.produit.create({ data });
+    if (p.quantiteStock > 0) {
+      await enregistrerMouvementStock(tx, {
+        produitId: p.id,
+        type: "ENTREE",
+        quantite: p.quantiteStock,
+        stockApres: p.quantiteStock,
+        motif: "Stock initial",
+      });
+    }
+    return p;
+  });
   if (data.actif && data.prixDetail !== null) await notifierStock(prisma, produit.id);
   back("/admin/produits", "Produit enregistré.", "ok");
+}
+
+/** Modification rapide du stock depuis la liste des produits, avec journalisation. */
+export async function ajusterStock(fd: FormData) {
+  const admin = await requireUser(["ADMIN"]);
+  const produitId = Number(fd.get("produitId"));
+  const quantite = Math.floor(fnum(fd, "quantite") ?? NaN);
+  const motif = fstr(fd, "motif") || null;
+  if (!Number.isFinite(quantite) || quantite < 0) back("/admin/produits", "Quantité de stock invalide.");
+
+  const produit = await prisma.$transaction(async (tx) => {
+    const avant = await tx.produit.findUnique({ where: { id: produitId } });
+    if (!avant) throw new Error("Produit introuvable.");
+    const p = await tx.produit.update({ where: { id: produitId }, data: { quantiteStock: quantite } });
+    const delta = p.quantiteStock - avant.quantiteStock;
+    if (delta !== 0) {
+      await enregistrerMouvementStock(tx, {
+        produitId,
+        type: delta > 0 ? "ENTREE" : "AJUSTEMENT",
+        quantite: delta,
+        stockApres: p.quantiteStock,
+        motif: motif ?? (delta > 0 ? "Réapprovisionnement" : "Ajustement manuel"),
+        userId: admin.id,
+      });
+      await notifierStock(tx, produitId);
+    }
+    return p;
+  }).catch((e) => (e instanceof Error ? e.message : "Erreur."));
+
+  if (typeof produit === "string") back("/admin/produits", produit);
+  back("/admin/produits", `Stock de « ${produit.nom} » mis à jour (${produit.quantiteStock}).`, "ok");
 }
 
 export async function supprimerProduit(fd: FormData) {
@@ -206,13 +262,29 @@ export async function changerStatutCommande(fd: FormData) {
         }
         // L'annulation restitue le stock
         for (const l of c.lignes) {
-          await tx.produit.update({ where: { id: l.produitId }, data: { quantiteStock: { increment: l.quantite } } });
+          const p = await tx.produit.update({
+            where: { id: l.produitId },
+            data: { quantiteStock: { increment: l.quantite } },
+            select: { quantiteStock: true },
+          });
+          await enregistrerMouvementStock(tx, {
+            produitId: l.produitId,
+            type: "ANNULATION",
+            quantite: l.quantite,
+            stockApres: p.quantiteStock,
+            motif: `Annulation commande #${id}`,
+          });
+          await notifierStock(tx, l.produitId);
         }
       }
       await tx.commande.update({ where: { id }, data: { statut } });
+      await enregistrerHistoriqueCommande(tx, id, statut);
     });
   } catch (e) {
     back("/admin/commandes", e instanceof Error ? e.message : "Erreur.");
+  }
+  if (statut === "PRETE") {
+    await envoyerEmailCommandePrete(id).catch(() => null);
   }
   back("/admin/commandes", `Commande #${id} mise à jour.`, "ok");
 }
@@ -363,6 +435,78 @@ export async function repondreReclamation(fd: FormData) {
   if (!allowed.includes(statut)) back("/admin/reclamations", "Statut invalide.");
   await prisma.reclamation.update({ where: { id }, data: { statut, reponse } });
   back("/admin/reclamations", "R?clamation mise ? jour.", "ok");
+}
+
+export async function enregistrerCodePromo(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const page = "/admin/codes-promo";
+  const code = fstr(fd, "code").toUpperCase().replace(/\s+/g, "");
+  const type = fstr(fd, "type") === "MONTANT" ? "MONTANT" : "POURCENTAGE";
+  const valeur = fnum(fd, "valeur");
+  const debutStr = fstr(fd, "dateDebut");
+  const finStr = fstr(fd, "dateFin");
+  const maxStr = fstr(fd, "utilisationMax");
+  const actif = fd.get("actif") !== null;
+
+  if (!/^[A-Z0-9_-]{3,24}$/.test(code)) {
+    back(page, "Le code doit contenir 3 à 24 lettres, chiffres, tirets ou underscores.");
+  }
+  if (valeur === null || valeur <= 0) back(page, "Saisissez une valeur valide.");
+  if (type === "POURCENTAGE" && valeur > 100) back(page, "Le pourcentage ne peut pas dépasser 100 %.");
+  const dateDebut = debutStr ? new Date(debutStr) : new Date();
+  const dateFin = finStr ? new Date(finStr) : null;
+  if (Number.isNaN(dateDebut.getTime()) || (dateFin && Number.isNaN(dateFin.getTime()))) {
+    back(page, "Dates invalides.");
+  }
+  if (dateFin && dateFin.getTime() <= dateDebut.getTime()) {
+    back(page, "La date de fin doit être après la date de début.");
+  }
+  const utilisationMax = maxStr === "" ? null : Math.floor(Number(maxStr));
+  if (utilisationMax !== null && (!Number.isFinite(utilisationMax) || utilisationMax < 1)) {
+    back(page, "Limite d’utilisation invalide.");
+  }
+  if (await prisma.codePromo.findUnique({ where: { code } })) {
+    back(page, `Le code ${code} existe déjà.`);
+  }
+
+  await prisma.codePromo.create({
+    data: { code, type, valeur, dateDebut, dateFin, utilisationMax, actif },
+  });
+  back(page, `Code promo ${code} créé.`, "ok");
+}
+
+export async function basculerCodePromo(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const p = await prisma.codePromo.findUnique({ where: { id: Number(fd.get("id")) } });
+  if (!p) back("/admin/codes-promo", "Code promo introuvable.");
+  await prisma.codePromo.update({ where: { id: p.id }, data: { actif: !p.actif } });
+  back("/admin/codes-promo", p.actif ? `Code ${p.code} désactivé.` : `Code ${p.code} réactivé.`, "ok");
+}
+
+export async function supprimerCodePromo(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const id = Number(fd.get("id"));
+  const utilise = await prisma.commande.count({ where: { codePromoId: id } });
+  if (utilise > 0) {
+    await prisma.codePromo.update({ where: { id }, data: { actif: false } });
+    back("/admin/codes-promo", "Ce code a déjà été utilisé : il a été désactivé au lieu d’être supprimé.", "ok");
+  }
+  await prisma.codePromo.delete({ where: { id } });
+  back("/admin/codes-promo", "Code promo supprimé.", "ok");
+}
+
+export async function relancerPaiement(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const commandeId = Number(fd.get("commandeId"));
+  const c = await prisma.commande.findUnique({ where: { id: commandeId } });
+  if (!c) back("/admin/commandes", "Commande introuvable.");
+  if (c.paiementStatut === "PAYE") back("/admin/commandes", "Cette commande est déjà payée.");
+  const mail = await envoyerEmailRappelPaiement(commandeId).catch((e) => ({
+    sent: false as const,
+    reason: e instanceof Error ? e.message : "Erreur e-mail",
+  }));
+  if (mail.sent) back("/admin/commandes", `Rappel de paiement envoyé pour la commande #${commandeId}.`, "ok");
+  back("/admin/commandes", `E-mail non envoyé : ${mail.reason ?? "raison inconnue"}.`);
 }
 
 export async function repondreRetour(fd: FormData) {

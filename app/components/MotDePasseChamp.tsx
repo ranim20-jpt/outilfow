@@ -9,6 +9,7 @@ type Props = {
   autoComplete?: string;
   placeholder?: string;
   required?: boolean;
+  minLength?: number;
 };
 
 export default function MotDePasseChamp({
@@ -18,6 +19,7 @@ export default function MotDePasseChamp({
   autoComplete = "current-password",
   placeholder,
   required = true,
+  minLength,
 }: Props) {
   const [visible, setVisible] = useState(false);
   return (
@@ -29,6 +31,7 @@ export default function MotDePasseChamp({
           type={visible ? "text" : "password"}
           name={name}
           required={required}
+          minLength={minLength}
           autoComplete={autoComplete}
           placeholder={placeholder}
         />

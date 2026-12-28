@@ -19,12 +19,43 @@ export default async function CommandePage({ params, searchParams }: Props) {
     where: { id: Number(id) || 0, userId: user.id },
     include: {
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
+      historique: { orderBy: { dateChangement: "asc" } },
       livraison: { include: { livreur: true, historique: { orderBy: { dateChangement: "asc" } } } },
     },
   });
   if (!commande) notFound();
 
   const l = commande.livraison;
+  const evenements: { statut: string; date: Date }[] = [
+    { statut: "CONFIRMEE", date: commande.dateCommande },
+    ...commande.historique
+      .filter((h) => !["EN_ATTENTE", "EN_LIVRAISON", "LIVREE"].includes(h.statut))
+      .map((h) => ({ statut: h.statut, date: h.dateChangement })),
+    ...(l?.historique ?? [])
+      .filter((h) => h.statut === "EN_COURS" || h.statut === "LIVREE")
+      .map((h) => ({ statut: h.statut === "EN_COURS" ? "EN_LIVRAISON" : "LIVREE", date: h.dateChangement })),
+  ];
+  if (commande.paiementStatut === "PAYE" && commande.datePaiement) {
+    evenements.push({ statut: "PAYE", date: commande.datePaiement });
+  }
+  evenements.sort((a, b) => a.date.getTime() - b.date.getTime());
+  const dateDe = (statut: string) =>
+    evenements.filter((e) => e.statut === statut).map((e) => e.date)[0] ?? null;
+
+  const etapes = [
+    { cle: "CONFIRMEE", label: "Confirmée" },
+    { cle: "EN_PREPARATION", label: "En préparation" },
+    { cle: "PRETE", label: "Prête" },
+    ...(commande.modeRecuperation === "LIVRAISON"
+      ? [{ cle: "EN_LIVRAISON", label: "En livraison" }, { cle: "LIVREE", label: "Livrée" }]
+      : [{ cle: "RETIREE", label: "Retirée" }]),
+    { cle: "PAYE", label: "Payée" },
+  ].map((e) => ({
+    ...e,
+    date: e.cle === "RETIREE" ? dateDe("TERMINEE") : dateDe(e.cle),
+  }));
+  // Pour le retrait, la date de fin ("TERMINEE") vaut aussi pour l'étape Payée si absente
+  const derniereComplete = etapes.reduce((acc, e, i) => (e.date ? i : acc), -1);
   return (
     <>
       <p>
@@ -37,6 +68,26 @@ export default async function CommandePage({ params, searchParams }: Props) {
         {commande.modeRecuperation === "LIVRAISON" ? "Livraison" : "Retrait en magasin"} ·{" "}
         <span className="badge">{labelOf(STATUTS_COMMANDE, commande.statut)}</span>
       </p>
+
+      <div className="card timeline-card">
+        <div className="row space" style={{ alignItems: "center" }}>
+          <h2 style={{ margin: 0 }}>Suivi de la commande</h2>
+          {commande.statut === "ANNULEE" && <span className="badge bad">Annulée</span>}
+        </div>
+        {commande.statut === "ANNULEE" ? (
+          <p className="muted small" style={{ margin: ".6rem 0 0" }}>Cette commande a été annulée.</p>
+        ) : (
+          <ol className="timeline-steps">
+            {etapes.map((e, i) => (
+              <li key={e.cle} className={e.date ? "fait" : i === derniereComplete + 1 ? "encours" : ""}>
+                <span className="timeline-dot" />
+                <strong>{e.label}</strong>
+                <span className="muted small">{e.date ? fmtDate(e.date) : "En attente"}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
 
       <div className="table-wrap">
         <table>

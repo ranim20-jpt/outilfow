@@ -2,6 +2,9 @@ node_modules
 .next
 next-env.d.ts
 *.tsbuildinfo
-prisma/dev.db
 prisma/dev.db-journal
+prisma/dev.db-wal
+prisma/dev.db-shm
+# Base de démonstration versionnée pour que chaque clone affiche les mêmes données
+!prisma/dev.db
 .env
