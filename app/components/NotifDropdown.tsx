@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { marquerNotificationsClientesLues } from "../actions/notifications";
 
 type Item = {
   id: number;
@@ -19,6 +21,7 @@ export default function NotifDropdown({
   items,
   emptyMessage,
   danger = false,
+  markRead = false,
 }: {
   label: string;
   href: string;
@@ -26,9 +29,18 @@ export default function NotifDropdown({
   items: Item[];
   emptyMessage: string;
   danger?: boolean;
+  markRead?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!open || !markRead || count === 0) return;
+    marquerNotificationsClientesLues()
+      .then(() => router.refresh())
+      .catch(() => null);
+  }, [open, markRead, count, router]);
 
   useEffect(() => {
     if (!open) return;

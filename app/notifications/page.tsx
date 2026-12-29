@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
+import MarquerNotifsLues from "../components/MarquerNotifsLues";
 
 export default async function NotificationsPage() {
   await requireUser(CLIENT_ROLES);
@@ -13,6 +14,7 @@ export default async function NotificationsPage() {
 
   return (
     <>
+      <MarquerNotifsLues />
       <div className="section-head">
         <div>
           <h1 style={{ marginBottom: ".2rem" }}>Notifications</h1>

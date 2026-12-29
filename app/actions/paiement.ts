@@ -36,7 +36,7 @@ export async function demarrerPaiementStripe(fd: FormData) {
   try {
     s = stripe();
   } catch (e) {
-    back(page, e instanceof Error ? e.message : "Stripe n'est pas configuré.");
+    back(page, e instanceof Error ? e.message : "Le paiement en ligne n'est pas configuré.");
   }
 
   const origin = (await headers()).get("origin") || process.env.APP_URL || "http://localhost:3000";
@@ -75,7 +75,7 @@ export async function demarrerPaiementStripe(fd: FormData) {
       metadata: { commandeId: String(commande.id), userId: String(user.id) },
       payment_intent_data: { metadata: { commandeId: String(commande.id) } },
     });
-    if (!session.url) back(page, "Stripe n'a pas renvoyé d'URL de paiement.");
+    if (!session.url) back(page, "Le service de paiement n'a pas renvoyé d'URL de paiement.");
     url = session.url;
     await prisma.commande.update({
       where: { id: commande.id },
@@ -84,9 +84,9 @@ export async function demarrerPaiementStripe(fd: FormData) {
   } catch (e) {
     const detail = e instanceof Error ? e.message : "impossible de créer la session de paiement.";
     const conseil = /Invalid currency/i.test(detail)
-      ? ` Changez STRIPE_CURRENCY dans .env (ex. "eur" ou "usd") pour ce compte Stripe.`
+      ? ` Changez la devise de paiement dans .env (ex. "eur" ou "usd").`
       : "";
-    back(page, `Stripe : ${detail}.${conseil}`);
+    back(page, `Paiement impossible : ${detail}.${conseil}`);
   }
   redirect(url);
 }

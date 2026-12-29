@@ -21,6 +21,7 @@ export default async function CommandePage({ params, searchParams }: Props) {
       lignes: { include: { produit: true }, orderBy: { id: "asc" } },
       historique: { orderBy: { dateChangement: "asc" } },
       livraison: { include: { livreur: true, historique: { orderBy: { dateChangement: "asc" } } } },
+      avis: true,
     },
   });
   if (!commande) notFound();
@@ -157,14 +158,36 @@ export default async function CommandePage({ params, searchParams }: Props) {
               Payer maintenant
             </Link>
           </>
+        ) : commande.modePaiement === "A_LIVRAISON" ? (
+          <>
+            <p className="muted small" style={{ margin: 0 }}>
+              Le paiement se fera à la livraison. Présentez les QR codes au livreur lors de la livraison :
+              la facture sera disponible après confirmation du paiement.
+            </p>
+            <Link className="btn" href={`/commandes/${commande.id}/code-qr`}>
+              Voir le code QR à présenter au livreur
+            </Link>
+          </>
         ) : (
           <p className="muted small" style={{ margin: 0 }}>
-            {commande.modeRecuperation === "LIVRAISON"
-              ? "Le paiement se fera à la livraison. La facture sera disponible après confirmation du paiement."
-              : "Le paiement se fera au retrait en magasin. La facture sera disponible après confirmation du paiement."}
+            Le paiement se fera au retrait en magasin. La facture sera disponible après confirmation du paiement.
           </p>
         )}
       </div>
+
+      {(commande.statut === "TERMINEE" || l?.statut === "LIVREE") && (
+        <div className="card">
+          <h3>Votre avis</h3>
+          <p className="muted small" style={{ margin: 0 }}>
+            {commande.avis
+              ? "Merci ! Vous avez déjà donné votre avis sur cette commande."
+              : "Vous avez reçu cette commande : donnez votre avis sur la commande, le livreur et le service."}
+          </p>
+          <Link className="btn secondary small" href={commande.avis ? "/avis" : `/avis#commande-${commande.id}`}>
+            {commande.avis ? "Voir / modifier mon avis" : "Donner mon avis"}
+          </Link>
+        </div>
+      )}
 
       <div className="card" style={{ display: "grid", gap: ".5rem" }}>
         <h3 style={{ margin: 0 }}>Besoin d'aide ?</h3>

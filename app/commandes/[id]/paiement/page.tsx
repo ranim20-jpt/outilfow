@@ -76,23 +76,23 @@ export default async function PaiementPage({ params, searchParams }: Props) {
         </div>
 
         <div className="stack card">
-          <h2 style={{ margin: 0 }}>Paiement sécurisé par Stripe</h2>
+          <h2 style={{ margin: 0 }}>Paiement sécurisé par carte bancaire</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Vos données de carte sont saisies directement sur la page sécurisée de Stripe : elles ne
-            transitent pas par ce site et ne sont jamais enregistrées. Votre facture est générée et
-            envoyée par e-mail dès confirmation du paiement.
+            Vos données de carte sont saisies directement sur une page de paiement sécurisée : elles
+            ne transitent pas par ce site et ne sont jamais enregistrées. Votre facture est générée
+            et envoyée par e-mail dès confirmation du paiement.
           </p>
           {stripeConfigured() ? (
             <>
               <form action={demarrerPaiementStripe}>
                 <input type="hidden" name="commandeId" value={commande.id} />
                 <button className="btn" type="submit">
-                  Payer {dt(commande.total)} avec Stripe
+                  Payer {dt(commande.total)} par carte
                 </button>
               </form>
               {process.env.NODE_ENV !== "production" && (
                 <p className="muted small" style={{ margin: 0 }}>
-                  Mode test Stripe : utilisez la carte <code>4242 4242 4242 4242</code>, une date
+                  Mode test : utilisez la carte <code>4242 4242 4242 4242</code>, une date
                   future et n’importe quel code de sécurité.
                 </p>
               )}
@@ -100,8 +100,7 @@ export default async function PaiementPage({ params, searchParams }: Props) {
           ) : (
             <p className="muted small" style={{ margin: 0 }}>
               Le paiement en ligne n’est pas encore configuré sur cette installation. Ajoutez votre
-              clé <code>STRIPE_SECRET_KEY</code> dans le fichier <code>.env</code>, puis redémarrez
-              le serveur.
+              clé de paiement dans le fichier <code>.env</code>, puis redémarrez le serveur.
             </p>
           )}
         </div>

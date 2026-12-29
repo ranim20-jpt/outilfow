@@ -10,7 +10,6 @@ import Countdown from "../../components/Countdown";
 import Flash from "../../components/Flash";
 import StockBadge from "../../components/StockBadge";
 import { ajouterAuPanier } from "../../actions/panier";
-import { laisserAvis, supprimerMonAvis } from "../../actions/service";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -25,7 +24,6 @@ export default async function ProduitPage({ params, searchParams }: Props) {
     include: {
       categorie: true,
       venteFlash: true,
-      avis: { include: { user: { select: { prenom: true, nom: true } } }, orderBy: { date: "desc" } },
     },
   });
   if (!produit || !produit.actif) notFound();
@@ -35,14 +33,9 @@ export default async function ProduitPage({ params, searchParams }: Props) {
   const isPro = session?.role === "PROFESSIONNEL";
   const commandable = produit.prixDetail !== null && produit.quantiteStock > 0;
   const promo = promoAffichee(produit.venteFlash, produit.prixDetail);
-  const monAvis = session ? produit.avis.find((a) => a.userId === session.id) : null;
   const estFavori = isClient
     ? !!(await prisma.favori.findUnique({ where: { userId_produitId: { userId: session!.id, produitId: produit.id } } }))
     : false;
-  const noteMoyenne =
-    produit.avis.length > 0
-      ? Math.round((produit.avis.reduce((s, a) => s + a.note, 0) / produit.avis.length) * 10) / 10
-      : null;
 
   return (
     <>
@@ -159,67 +152,6 @@ export default async function ProduitPage({ params, searchParams }: Props) {
           </p>
         )}
 
-        <div className="card" style={{ display: "grid", gap: ".8rem" }}>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0 }}>Avis clients</h2>
-            {noteMoyenne !== null && (
-              <span className="muted">
-                <strong style={{ color: "var(--accent)" }}>{"★".repeat(Math.round(noteMoyenne))}{"☆".repeat(5 - Math.round(noteMoyenne))}</strong>{" "}
-                {noteMoyenne}/5 ({produit.avis.length} avis)
-              </span>
-            )}
-          </div>
-
-          {produit.avis.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>Aucun avis pour le moment. Soyez le premier a donner votre avis.</p>
-          ) : (
-            <div className="stack" style={{ gap: ".75rem" }}>
-              {produit.avis.map((a) => (
-                <div key={a.id} style={{ borderTop: "1px solid var(--line)", paddingTop: ".75rem" }}>
-                  <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
-                    <strong>{a.user.prenom} {a.user.nom.charAt(0)}.</strong>
-                    <span style={{ color: "var(--accent)" }}>{"★".repeat(a.note)}{"☆".repeat(5 - a.note)}</span>
-                  </div>
-                  <p className="muted small" style={{ margin: ".15rem 0" }}>{fmtDate(a.date)}</p>
-                  <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.commentaire}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {isClient && (
-            <form action={laisserAvis} className="stack" style={{ borderTop: "1px solid var(--line)", paddingTop: ".9rem", marginTop: ".2rem" }}>
-              <input type="hidden" name="produitId" value={produit.id} />
-              <h3 style={{ margin: 0 }}>{monAvis ? "Modifier mon avis" : "Laisser un avis"}</h3>
-              <label>
-                Note
-                <select name="note" defaultValue={monAvis?.note ?? 5}>
-                  <option value="5">5 - Excellent</option>
-                  <option value="4">4 - Bien</option>
-                  <option value="3">3 - Moyen</option>
-                  <option value="2">2 - Decevant</option>
-                  <option value="1">1 - Mauvais</option>
-                </select>
-              </label>
-              <label>
-                Commentaire
-                <textarea name="commentaire" required minLength={3} maxLength={1000} rows={3} defaultValue={monAvis?.commentaire ?? ""} placeholder="Votre avis sur ce produit..." />
-              </label>
-              <div className="row" style={{ gap: ".5rem" }}>
-                <button className="btn" type="submit">{monAvis ? "Mettre a jour" : "Publier l'avis"}</button>
-                {monAvis && (
-                  <button className="btn danger" formAction={supprimerMonAvis} type="submit">Supprimer mon avis</button>
-                )}
-              </div>
-            </form>
-          )}
-
-          {!session && (
-            <p className="muted small" style={{ margin: 0 }}>
-              <Link href={`/connexion?next=/produits/${produit.id}`}>Connectez-vous</Link> pour laisser un avis.
-            </p>
-          )}
-        </div>
       </div>
     </>
   );

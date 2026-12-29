@@ -27,7 +27,7 @@ export async function confirmerPaiementStripe({
     return { ok: false, raison: "Cette commande ne se règle pas en ligne." };
   }
   if (commande.stripeSessionId && commande.stripeSessionId !== sessionId) {
-    return { ok: false, raison: "Session Stripe différente de celle de la commande." };
+    return { ok: false, raison: "Session de paiement différente de celle de la commande." };
   }
   if (amountTotal != null && amountTotal !== montantStripe(commande.total)) {
     return { ok: false, raison: "Le montant payé ne correspond pas à la commande." };

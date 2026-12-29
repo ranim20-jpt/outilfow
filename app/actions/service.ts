@@ -1,35 +1,59 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { CLIENT_ROLES } from "@/lib/constants";
 import { back, fstr } from "@/lib/utils";
 
-export async function laisserAvis(fd: FormData) {
-  const user = await requireUser(CLIENT_ROLES);
-  const produitId = Number(fd.get("produitId"));
-  const note = Number(fd.get("note"));
-  const commentaire = fstr(fd, "commentaire").slice(0, 1000);
-  const retour = `/produits/${produitId}`;
+const noteValide = (n: number) => Number.isInteger(n) && n >= 1 && n <= 5;
 
-  const produit = await prisma.produit.findUnique({ where: { id: produitId }, select: { id: true, actif: true } });
-  if (!produit || !produit.actif) back("/produits", "Produit introuvable.");
-  if (!Number.isInteger(note) || note < 1 || note > 5) back(retour, "Choisissez une note entre 1 et 5.");
-  if (commentaire.length < 3) back(retour, "Le commentaire est trop court.");
+/** Avis sur la commande, le livreur et le service, possible uniquement après réception. */
+export async function enregistrerAvis(fd: FormData) {
+  const user = await requireUser(CLIENT_ROLES);
+  const commandeId = Number(fd.get("commandeId"));
+  const commande = await prisma.commande.findFirst({
+    where: { id: commandeId, userId: user.id },
+    include: { livraison: true },
+  });
+  if (!commande) back("/avis", "Commande introuvable.");
+  const recue = commande.statut === "TERMINEE" || commande.livraison?.statut === "LIVREE";
+  if (!recue) back("/avis", "Vous pourrez donner votre avis après avoir reçu votre commande.");
+
+  const noteCommande = Number(fd.get("noteCommande"));
+  const noteService = Number(fd.get("noteService"));
+  const avecLivreur = commande.modeRecuperation === "LIVRAISON";
+  const noteLivreur = avecLivreur ? Number(fd.get("noteLivreur")) : null;
+  const commentaire = fstr(fd, "commentaire").slice(0, 1000);
+
+  if (!noteValide(noteCommande) || !noteValide(noteService) || (avecLivreur && !noteValide(noteLivreur!))) {
+    back("/avis", "Choisissez une note entre 1 et 5 pour chaque critère.");
+  }
+  if (commentaire.length < 3) back("/avis", "Le commentaire est trop court.");
 
   await prisma.avis.upsert({
-    where: { userId_produitId: { userId: user.id, produitId } },
-    update: { note, commentaire, date: new Date() },
-    create: { userId: user.id, produitId, note, commentaire },
+    where: { userId_commandeId: { userId: user.id, commandeId } },
+    update: { noteCommande, noteLivreur, noteService, commentaire, date: new Date() },
+    create: { userId: user.id, commandeId, noteCommande, noteLivreur, noteService, commentaire },
   });
-  back(retour, "Votre avis a été enregistré. Merci !", "ok");
+  revalidatePath("/avis");
+  revalidatePath(`/commandes/${commandeId}`);
+  back("/avis", "Votre avis a été enregistré. Merci !", "ok");
 }
 
 export async function supprimerMonAvis(fd: FormData) {
   const user = await requireUser(CLIENT_ROLES);
-  const produitId = Number(fd.get("produitId"));
-  await prisma.avis.deleteMany({ where: { userId: user.id, produitId } });
-  back(`/produits/${produitId}`, "Avis supprimé.", "ok");
+  const avisId = Number(fd.get("avisId"));
+  const avis = await prisma.avis.findFirst({
+    where: { id: avisId, userId: user.id },
+    select: { id: true, commandeId: true },
+  });
+  if (!avis) back("/avis", "Avis introuvable.");
+
+  await prisma.avis.delete({ where: { id: avis.id } });
+  revalidatePath("/avis");
+  revalidatePath(`/commandes/${avis.commandeId}`);
+  back("/avis", "Avis supprimé.", "ok");
 }
 
 export async function creerReclamation(fd: FormData) {

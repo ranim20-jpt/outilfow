@@ -31,7 +31,7 @@ export default async function RetourPaiementPage({ params, searchParams }: Props
   try {
     session = await stripe().checkout.sessions.retrieve(sessionId);
   } catch {
-    back(page, "Impossible de vérifier le paiement auprès de Stripe.");
+    back(page, "Impossible de vérifier le paiement auprès du service bancaire.");
   }
 
   if (
@@ -41,7 +41,7 @@ export default async function RetourPaiementPage({ params, searchParams }: Props
     back(page, "Cette session de paiement ne correspond pas à la commande.");
   }
   if (session.payment_status !== "paid") {
-    back(page, "Le paiement n'a pas été confirmé par Stripe.");
+    back(page, "Le paiement n'a pas été confirmé.");
   }
 
   const resultat = await confirmerPaiementStripe({
@@ -57,7 +57,7 @@ export default async function RetourPaiementPage({ params, searchParams }: Props
 
   redirect(
     `/commandes/${commande.id}/facture?ok=${encodeURIComponent(
-      "Paiement Stripe accepté. Votre facture est prête et a été envoyée par e-mail.",
+      "Paiement accepté. Votre facture est prête et a été envoyée par e-mail.",
     )}`,
   );
 }

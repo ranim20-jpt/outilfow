@@ -22,7 +22,7 @@ let instance: Stripe | null = null;
 export function stripe(): Stripe {
   const cle = process.env.STRIPE_SECRET_KEY;
   if (!cle) {
-    throw new Error("STRIPE_SECRET_KEY n'est pas configurée dans le fichier .env.");
+    throw new Error("Le paiement en ligne n'est pas configuré dans le fichier .env.");
   }
   if (!instance) instance = new Stripe(cle);
   return instance;

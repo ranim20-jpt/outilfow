@@ -197,9 +197,16 @@ export async function validerCommande(fd: FormData) {
       )}`,
     );
   }
+  if (mode === "LIVRAISON") {
+    redirect(
+      `/commandes/${commandeId}/code-qr?ok=${encodeURIComponent(
+        "Commande enregistrée. Présentez ces QR codes au livreur lors de la livraison.",
+      )}`,
+    );
+  }
   redirect(
     `/commandes/${commandeId}?ok=${encodeURIComponent(
-      "Commande enregistrée. Le paiement se fera à la livraison ou au retrait.",
+      "Commande enregistrée. Le paiement se fera au retrait en magasin.",
     )}`,
   );
 }

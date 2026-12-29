@@ -10,14 +10,14 @@ export async function POST(req: NextRequest) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = req.headers.get("stripe-signature");
   if (!secret || !signature) {
-    return NextResponse.json({ error: "Webhook Stripe non configuré." }, { status: 400 });
+    return NextResponse.json({ error: "Service de confirmation non configuré." }, { status: 400 });
   }
 
   let event: Stripe.Event;
   try {
     event = stripe().webhooks.constructEvent(await req.text(), signature, secret);
   } catch {
-    return NextResponse.json({ error: "Signature Stripe invalide." }, { status: 400 });
+    return NextResponse.json({ error: "Signature de paiement invalide." }, { status: 400 });
   }
 
   if (

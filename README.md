@@ -27,28 +27,30 @@ Le seed lit `public/produits/` et rattache à chaque article sa photo `public/pr
 
 > `npm run setup` (le seed) **réinitialise toute la base et efface les commandes de démonstration**.
 
-## Paiement en ligne (Stripe)
+## Paiement en ligne par carte bancaire
 
-Le choix « Payer maintenant par carte bancaire » crée une session **Stripe Checkout** (`lib/stripe.ts`,
-`app/actions/paiement.ts`) : la carte est saisie sur Stripe, aucune donnée bancaire n’est stockée par
-l’application. Les montants sont envoyés en **TND** (3 décimales, millimes), frais de livraison
-inclus.
+Le choix « Payer maintenant par carte bancaire » crée une session de paiement hébergée
+(`lib/stripe.ts`, `app/actions/paiement.ts`) : la carte est saisie sur la page sécurisée du
+prestataire, aucune donnée bancaire n’est stockée par l’application. Les montants sont envoyés
+en **TND** (3 décimales, millimes), frais de livraison inclus.
 
-1. Crée un compte Stripe et récupère la clé secrète de test (`sk_test_…`) dans *Développeurs > Clés API*.
+1. Crée un compte marchand et récupère la clé secrète de test (`sk_test_…`) dans *Développeurs > Clés API*.
 2. Ajoute dans `.env` : `STRIPE_SECRET_KEY="sk_test_…"`, puis redémarre `npm run dev`.
-   Par défaut les montants sont envoyés en **TND** (`STRIPE_CURRENCY="tnd"`). Si le compte Stripe ne
-   prend pas en charge le TND (cas fréquent en mode test/sandbox : erreur `Invalid currency: tnd`),
-   mets `STRIPE_CURRENCY="eur"` ou `"usd"` dans `.env` (montant envoyé à 1:1 pour la démonstration).
-3. Pour la confirmation automatique même si le client ferme l’onglet, lance le CLI Stripe en local :
+   Par défaut les montants sont envoyés en **TND** (`STRIPE_CURRENCY="tnd"`). Si le compte de test ne
+   prend pas en charge le TND (erreur `Invalid currency: tnd`), mets `STRIPE_CURRENCY="eur"` ou
+   `"usd"` dans `.env` (montant envoyé à 1:1 pour la démonstration).
+3. Pour la confirmation automatique même si le client ferme l’onglet, lance l’écouteur de webhooks
+   en local :
    ```bash
    npx stripe listen --forward-to localhost:3000/api/stripe/webhook
    ```
    et copie le secret `whsec_…` affiché dans `STRIPE_WEBHOOK_SECRET`.
 4. Carte de test : `4242 4242 4242 4242`, date d’expiration future, CVC au choix.
 
-Une fois le paiement confirmé (page de retour vérifiée auprès de Stripe ou webhook signé), la commande
-passe à `PAYE`, la facture `FAC-AAAA-000id` est générée et envoyée par e-mail. Le paiement en espèces
-à la livraison ou au retrait reste disponible et validé depuis l’administration.
+Une fois le paiement confirmé (page de retour vérifiée ou webhook signé), la commande passe à `PAYE`,
+la facture `FAC-AAAA-000id` est générée et envoyée par e-mail. Le paiement à la livraison ou au
+retrait reste disponible : le client reçoit alors un code QR à présenter au livreur, dont le scan
+confirme la livraison, le paiement et l’envoi de la facture.
 
 ## Comptes de démonstration
 

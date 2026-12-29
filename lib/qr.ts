@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 
-/** Contenu encodé dans le QR code d'une ligne d'une facture. */
+/** Contenu encodé dans le QR code d'une ligne de commande (facture ou preuve de livraison). */
 export function contenuQrLigne(params: {
   commandeId: number;
   ligneId: number;

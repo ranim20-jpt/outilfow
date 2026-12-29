@@ -55,7 +55,7 @@ export default async function Header() {
       ? prisma.notification.count({ where: { lue: false, cible: "ADMIN" } })
       : Promise.resolve(0),
     isClient
-      ? prisma.notification.count({ where: { cible: "CLIENT" } })
+      ? prisma.notification.count({ where: { cible: "CLIENT", lue: false } })
       : Promise.resolve(0),
     isClient
       ? prisma.notification.findMany({
@@ -122,6 +122,7 @@ export default async function Header() {
                   label="Notifications"
                   href="/notifications"
                   count={clientNotifCount}
+                  markRead
                   emptyMessage="Aucune notification pour le moment."
                   items={clientNotifs.map((n) => ({
                     id: n.id,
