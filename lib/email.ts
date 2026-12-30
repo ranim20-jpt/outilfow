@@ -6,15 +6,78 @@ import { montantHT } from "@/lib/facture";
 
 type EnvoiResult = { sent: boolean; reason?: string };
 
-function smtpConfig() {
+type ConfigMail =
+  | { mode: "api"; from: string; nom: string; adresse: string; apiKey: string }
+  | {
+      mode: "smtp";
+      from: string;
+      host: string;
+      port: number;
+      secure: boolean;
+      auth?: { user: string; pass: string };
+    };
+
+function smtpConfig(): ConfigMail | null {
+  const apiKey = process.env.BREVO_API_KEY;
+  const fromBrut = process.env.SMTP_FROM || process.env.SMTP_USER || "";
+  const m = fromBrut.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const nom = m ? m[1].replace(/^["']|["']$/g, "") : "OutilFlow";
+  const adresse = m ? m[2] : fromBrut.trim();
+  const from = fromBrut.includes("<") ? fromBrut : adresse;
+
+  // Render (offre gratuite) bloque les ports SMTP 25/465/587 : l'API HTTPS Brevo
+  // permet d'envoyer les mails gratuitement sans serveur ni nom de domaine.
+  if (apiKey && adresse) {
+    return { mode: "api", from, nom: nom || "OutilFlow", adresse, apiKey };
+  }
+
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || "587");
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const from = process.env.SMTP_FROM || user;
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
   if (!host || !from) return null;
-  return { host, port, secure, auth: user && pass ? { user, pass } : undefined, from };
+  return {
+    mode: "smtp",
+    from,
+    host,
+    port,
+    secure,
+    auth: user && pass ? { user, pass } : undefined,
+  };
+}
+
+/** Envoie un e-mail via l'API HTTPS (Brevo) si configurée, sinon par SMTP. */
+async function envoyerMail(cfg: ConfigMail, message: { to: string; subject: string; html: string; text: string }) {
+  if (cfg.mode === "api") {
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": cfg.apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: cfg.nom, email: cfg.adresse },
+        to: [{ email: message.to }],
+        subject: message.subject,
+        htmlContent: message.html,
+        textContent: message.text,
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) {
+      throw new Error(`API e-mail (${r.status}) : ${(await r.text()).slice(0, 200)}`);
+    }
+    return;
+  }
+
+  const transport = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: cfg.auth,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
+  });
+  await transport.sendMail({ from: cfg.from, ...message });
 }
 
 function escapeHtml(s: string) {
@@ -114,14 +177,7 @@ export async function envoyerEmailReinitialisation({
   </div></body></html>`;
 
   try {
-    const transport = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.secure,
-      auth: cfg.auth,
-    });
-    await transport.sendMail({
-      from: cfg.from,
+    await envoyerMail(cfg, {
       to: email,
       subject: `Réinitialisation de votre mot de passe - ${ENTREPRISE.nom}`,
       html,
@@ -169,14 +225,7 @@ export async function envoyerEmailBienvenue({
   </div></body></html>`;
 
   try {
-    const transport = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.secure,
-      auth: cfg.auth,
-    });
-    await transport.sendMail({
-      from: cfg.from,
+    await envoyerMail(cfg, {
       to: email,
       subject: `Bienvenue chez ${ENTREPRISE.nom} - votre compte est créé`,
       html,
@@ -219,15 +268,7 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
     livraison: c.livraison,
   });
 
-  const transport = nodemailer.createTransport({
-    host: cfg.host,
-    port: cfg.port,
-    secure: cfg.secure,
-    auth: cfg.auth,
-  });
-
-  await transport.sendMail({
-    from: cfg.from,
+  await envoyerMail(cfg, {
     to: c.user.email,
     subject: `Votre facture ${c.numeroFacture} - ${ENTREPRISE.nom}`,
     html,
@@ -269,14 +310,7 @@ async function envoyerMessageCommande(params: {
     <p style="margin:0 0 18px"><a href="${escapeHtml(lien)}" style="display:inline-block;background:#c2620f;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700">${escapeHtml(params.bouton)}</a></p>
     <p style="margin:0;color:#6b7280;font-size:13px">Référence : commande #${c.id} · Total : ${dt(c.total)}</p>
   `);
-  const transport = nodemailer.createTransport({
-    host: cfg.host,
-    port: cfg.port,
-    secure: cfg.secure,
-    auth: cfg.auth,
-  });
-  await transport.sendMail({
-    from: cfg.from,
+  await envoyerMail(cfg, {
     to: c.user.email,
     subject: `${params.sujet} - Commande #${c.id} - ${ENTREPRISE.nom}`,
     html,

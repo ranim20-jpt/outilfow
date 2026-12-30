@@ -49,8 +49,11 @@ Le lien change à chaque relance de localtunnel.
 1. Créer un compte gratuit sur https://render.com et connecter le dépôt GitHub.
 2. Choisir « New → Web Service » → dépôt `outilfow` : `render.yaml` est détecté automatiquement.
 3. Renseigner les variables demandées : `APP_URL` (ex. `https://outilflow.onrender.com`),
-   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, et les variables `SMTP_*` pour les e-mails.
-   `AUTH_SECRET` est générée automatiquement.
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, et pour les e-mails `BREVO_API_KEY` +
+   `SMTP_FROM` (adresse vérifiée dans Brevo). `AUTH_SECRET` est générée automatiquement.
+   L’offre gratuite Render bloque les ports SMTP 25/465/587 : l’envoi passe donc par l’API
+   HTTPS Brevo (gratuite jusqu’à 300 e-mails/jour, sans nom de domaine ni carte bancaire).
+   En local, laisser `BREVO_API_KEY` vide pour utiliser directement le SMTP (`SMTP_*`).
 4. Dans le tableau de bord Stripe, ajouter le webhook
    `https://<votre-service>.onrender.com/api/stripe/webhook`.
 
