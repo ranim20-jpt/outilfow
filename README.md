@@ -27,6 +27,38 @@ Le seed lit `public/produits/` et rattache à chaque article sa photo `public/pr
 
 > `npm run setup` (le seed) **réinitialise toute la base et efface les commandes de démonstration**.
 
+## Déploiement gratuit avec un lien public
+
+L’application utilise une base SQLite (`prisma/dev.db`) et les photos de `public/produits/` :
+elle doit donc tourner sur un hébergement avec système de fichiers accessible en écriture.
+
+### Option 1 — Lien public immédiat depuis votre PC (sans compte)
+
+```bash
+npm run build
+npm run start
+npx -y localtunnel --port 3000
+```
+
+Le lien `https://….loca.lt` affiché peut être envoyé à toute personne ; le premier visiteur clique
+une fois sur « Continue ». Le PC doit rester allumé et connecté à Internet pendant l’utilisation.
+Le lien change à chaque relance de localtunnel.
+
+### Option 2 — Lien permanent gratuit sur Render
+
+1. Créer un compte gratuit sur https://render.com et connecter le dépôt GitHub.
+2. Choisir « New → Web Service » → dépôt `outilfow` : `render.yaml` est détecté automatiquement.
+3. Renseigner les variables demandées : `APP_URL` (ex. `https://outilflow.onrender.com`),
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, et les variables `SMTP_*` pour les e-mails.
+   `AUTH_SECRET` est générée automatiquement.
+4. Dans le tableau de bord Stripe, ajouter le webhook
+   `https://<votre-service>.onrender.com/api/stripe/webhook`.
+
+> L’offre gratuite Render utilise un disque temporaire : la base et les photos versionnées sont
+> restaurées à chaque redéploiement ou redémarrage. Pour conserver durablement les commandes
+> et les photos ajoutées ensuite, utiliser un serveur avec disque persistant (VPS) ou migrer
+> vers une base cloud et un stockage d’images externe.
+
 ## Paiement en ligne par carte bancaire
 
 Le choix « Payer maintenant par carte bancaire » crée une session de paiement hébergée
