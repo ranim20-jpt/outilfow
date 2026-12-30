@@ -1,4 +1,8 @@
+import { GOUVERNORATS } from "./constants";
+
 export type PointGeo = { latitude: number; longitude: number };
+
+export type AdresseGeo = { adresse: string; ville: string; gouvernorat: string };
 
 /** Distance à vol d'oiseau en kilomètres entre deux points GPS. */
 export function distanceKm(a: PointGeo, b: PointGeo): number {
@@ -82,6 +86,110 @@ export async function geocoderAdresse(
     const longitude = Number(premier.lon);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
     return { latitude, longitude };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Retire les accents pour comparer les noms de gouvernorats renvoyés par OpenStreetMap. */
+function normaliser(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function correspondGouvernorat(texte: string): string | null {
+  const n = normaliser(texte);
+  for (const g of [...GOUVERNORATS].sort((a, b) => b.length - a.length)) {
+    const ng = normaliser(g);
+    const re = new RegExp(`(^|[^a-z])${ng.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z])`);
+    if (re.test(n)) return g;
+  }
+  return null;
+}
+
+function gouvernoratDepuis(champs: Record<string, string>, displayName: string): string {
+  for (const cle of ["governorate", "state", "region", "county"]) {
+    const g = champs[cle] ? correspondGouvernorat(champs[cle]) : null;
+    if (g) return g;
+  }
+  // En dernier recours, on examine chaque segment de l'adresse affichée
+  // (évite d'associer « Tunisie » au gouvernorat de Tunis).
+  for (const segment of displayName.split(",")) {
+    const g = correspondGouvernorat(segment);
+    if (g) return g;
+  }
+  return "";
+}
+
+/**
+ * Convertit un point GPS (repère carte ou position GPS précise) en adresse,
+ * ville et gouvernorat via Nominatim (reverse geocoding). Renvoie `null` si
+ * le service est indisponible : le repère reste utilisable et l'adresse saisie
+ * par le client est conservée.
+ */
+export async function reverseGeocoderPoint(
+  latitude: number,
+  longitude: number,
+): Promise<AdresseGeo | null> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+
+  const url = new URL("https://nominatim.openstreetmap.org/reverse");
+  url.searchParams.set("lat", String(latitude));
+  url.searchParams.set("lon", String(longitude));
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("zoom", "18");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("accept-language", "fr");
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "OutilFlow/1.0 (quincaillerie Bochtiba, Nabeul)",
+        "Accept-Language": "fr",
+      },
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      display_name?: string;
+      address?: Record<string, string>;
+    };
+    const a: Record<string, string> = {};
+    for (const [k, v] of Object.entries(data.address ?? {})) {
+      if (typeof v === "string") a[k] = v;
+    }
+    const displayName = data.display_name ?? "";
+
+    const parties = displayName
+      .split(",")
+      .map((x) => x.trim())
+      .filter((x) => x && !/^(tunisie|[0-9]{4}|gouvernorat .*|délégation .*)$/i.test(x));
+    const adresseAffichee = parties.slice(0, 4).join(", ");
+
+    const numero = a.house_number ?? "";
+    const voie = a.road ?? a.pedestrian ?? a.residential ?? a.footway ?? a.square ?? "";
+    const quartier =
+      a.suburb ?? a.neighbourhood ?? a.quarter ?? a.city_district ?? a.hamlet ?? "";
+    let adresse = [numero, voie].filter(Boolean).join(" ");
+    if (quartier && !adresse.toLowerCase().includes(quartier.toLowerCase())) {
+      adresse = [adresse, quartier].filter(Boolean).join(", ");
+    }
+    // Sans numéro ni nom de rue, le libellé OpenStreetMap donne une adresse plus complète.
+    if (!voie || !adresse) adresse = adresseAffichee || adresse;
+
+    const ville =
+      a.city ?? a.town ?? a.village ?? a.municipality ?? a.suburb ?? a.neighbourhood ?? "";
+    const gouvernorat = gouvernoratDepuis(a, displayName);
+    if (!adresse && !ville && !gouvernorat) return null;
+    return { adresse, ville, gouvernorat };
   } catch {
     return null;
   } finally {

@@ -9,24 +9,42 @@ const NABEUL: [number, number] = [36.4513, 10.7356];
 
 type Coords = { lat: number; lng: number };
 
-const PRECISION_CIBLE_M = 35;
-const DUREE_MAX_RECHERCHE_MS = 15000;
+// Les positions estimées par IP/Wi-Fi (souvent à plusieurs centaines de mètres)
+// ne sont pas enregistrées : elles donnent une fausse adresse de livraison.
+const PRECISION_MAX_M = 100;
+const PRECISION_CIBLE_M = 30;
+const DUREE_MAX_RECHERCHE_MS = 20000;
 
 /**
  * Carte OpenStreetMap permettant au client de placer le repère exact de
  * livraison. Les coordonnées sont envoyées avec le formulaire dans les champs
- * cachés `latitude` / `longitude`.
+ * cachés `latitude` / `longitude` et transmises au parent pour mettre à jour
+ * l'adresse de livraison automatiquement.
  */
-export default function MapPicker() {
+export default function MapPicker({
+  onPositionChange,
+}: {
+  onPositionChange?: (lat: number, lng: number) => void;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
   const placerRef = useRef<((lat: number, lng: number) => void) | null>(null);
   const watchRef = useRef<number | null>(null);
+  const onPositionChangeRef = useRef(onPositionChange);
+  onPositionChangeRef.current = onPositionChange;
   const [mapReady, setMapReady] = useState(false);
   const [coords, setCoords] = useState<Coords | null>(null);
   const [message, setMessage] = useState("");
   const [rechercheGps, setRechercheGps] = useState(false);
+
+  const annulerRecherche = () => {
+    if (watchRef.current !== null) {
+      navigator.geolocation.clearWatch(watchRef.current);
+      watchRef.current = null;
+    }
+    setRechercheGps(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -58,24 +76,24 @@ export default function MapPicker() {
         } else {
           marker = L.marker([lat, lng], { icon, draggable: true }).addTo(map);
           marker.on("dragend", () => {
+            if (watchRef.current !== null) annulerRecherche();
             const p = marker!.getLatLng();
             setCoords({ lat: p.lat, lng: p.lng });
-            setMessage("");
+            setMessage("Repère déplacé : l’adresse de livraison est mise à jour.");
+            onPositionChangeRef.current?.(p.lat, p.lng);
           });
           markerRef.current = marker;
         }
         setCoords({ lat, lng });
         setMessage("");
+        onPositionChangeRef.current?.(lat, lng);
       };
 
       map.on("click", (e) => {
         // Un déplacement manuel annule la recherche GPS en cours.
-        if (watchRef.current !== null) {
-          navigator.geolocation.clearWatch(watchRef.current);
-          watchRef.current = null;
-          setRechercheGps(false);
-        }
+        if (watchRef.current !== null) annulerRecherche();
         placer(e.latlng.lat, e.latlng.lng);
+        setMessage("Repère placé : l’adresse de livraison est mise à jour.");
       });
       mapRef.current = map;
       placerRef.current = placer;
@@ -101,6 +119,7 @@ export default function MapPicker() {
       markerRef.current = null;
       placerRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // La recherche GPS ne démarre qu'une fois la carte initialisée : sans cela,
@@ -118,24 +137,10 @@ export default function MapPicker() {
       return;
     }
 
-    setMessage("Recherche de votre position GPS précise…");
+    setMessage("Activation du GPS haute précision…");
     const debut = Date.now();
-    const appliquer = (lat: number, lng: number, precision: number | null) => {
-      const map = mapRef.current;
-      map?.invalidateSize();
-      map?.setView([lat, lng], precision !== null && precision <= 30 ? 18 : 16);
-      placerRef.current?.(lat, lng);
-      const metres = precision !== null ? Math.round(precision) : null;
-      if (metres !== null && metres <= PRECISION_CIBLE_M) {
-        setMessage(`Position GPS utilisée (précision ≈ ${metres} m). Ajustez le repère si besoin.`);
-      } else if (metres !== null && metres > 100) {
-        setMessage(
-          `Position approximative (précision ≈ ${metres} m) : activez le GPS du téléphone ou déplacez le repère sur votre adresse exacte.`,
-        );
-      } else {
-        setMessage("Position GPS utilisée. Ajustez le repère si besoin.");
-      }
-    };
+    let meilleurePrecision: number | null = null;
+    let positionPrecise = false;
 
     const terminer = () => {
       if (watchRef.current !== null) {
@@ -148,9 +153,39 @@ export default function MapPicker() {
     watchRef.current = navigator.geolocation.watchPosition(
       (position) => {
         const { latitude, longitude, accuracy } = position.coords;
-        appliquer(latitude, longitude, accuracy);
-        if (accuracy <= PRECISION_CIBLE_M || Date.now() - debut >= DUREE_MAX_RECHERCHE_MS) {
+        const metres = Number.isFinite(accuracy) ? Math.round(accuracy) : null;
+        if (metres !== null) {
+          meilleurePrecision = meilleurePrecision === null ? metres : Math.min(meilleurePrecision, metres);
+        }
+
+        // Position grossière (IP, Wi-Fi, tour cellulaire) : on ne l'enregistre pas.
+        if (metres === null || metres > PRECISION_MAX_M) {
+          setMessage(
+            `Position approximative (précision ≈ ${metres ?? "?"} m) ignorée : activez le GPS haute précision du téléphone ou cliquez sur votre adresse sur la carte.`,
+          );
+        } else {
+          positionPrecise = true;
+          const map = mapRef.current;
+          map?.invalidateSize();
+          map?.setView([latitude, longitude], metres <= 35 ? 18 : 17);
+          placerRef.current?.(latitude, longitude);
+          if (metres <= PRECISION_CIBLE_M) {
+            terminer();
+            setMessage(
+              `Position GPS précise (≈ ${metres} m). L’adresse de livraison a été mise à jour depuis la carte ; ajustez le repère si besoin.`,
+            );
+            return;
+          }
+          setMessage(`Position GPS reçue (≈ ${metres} m) : recherche d’un point plus précis…`);
+        }
+
+        if (Date.now() - debut >= DUREE_MAX_RECHERCHE_MS) {
           terminer();
+          if (!positionPrecise) {
+            setMessage(
+              `Aucune position GPS précise obtenue (meilleure ≈ ${meilleurePrecision ?? "?"} m) : activez le GPS du téléphone ou cliquez sur votre adresse sur la carte.`,
+            );
+          }
         }
       },
       (err) => {
@@ -163,7 +198,7 @@ export default function MapPicker() {
           setMessage("Position GPS indisponible : activez le GPS du téléphone, ou cliquez sur la carte.");
         }
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 },
     );
 
     return () => {
@@ -176,7 +211,7 @@ export default function MapPicker() {
 
   function basculerGps() {
     if (rechercheGps) {
-      setRechercheGps(false);
+      annulerRecherche();
       setMessage("Recherche GPS arrêtée. Cliquez sur la carte pour placer le repère.");
     } else {
       setMessage("Préparation de la carte…");

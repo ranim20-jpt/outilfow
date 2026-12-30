@@ -28,6 +28,14 @@ export default function ScannerQr({
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
 
+  const deja = new Set(scannes.map((s) => s.code));
+  const restants = attendus.filter((a) => !deja.has(a.code));
+  const prochain = restants[0]?.code ?? "";
+  const [code, setCode] = useState(prochain);
+
+  // Après chaque validation, le champ est pré-rempli avec le prochain code attendu.
+  useEffect(() => setCode(prochain), [prochain]);
+
   const arreterCamera = () => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
@@ -38,9 +46,10 @@ export default function ScannerQr({
 
   useEffect(() => () => arreterCamera(), []);
 
-  const soumettre = (code: string) => {
-    if (!code) return;
-    if (inputRef.current) inputRef.current.value = code;
+  const soumettre = (unCode: string) => {
+    if (!unCode) return;
+    setCode(unCode);
+    if (inputRef.current) inputRef.current.value = unCode;
     formRef.current?.requestSubmit();
   };
 
@@ -48,7 +57,7 @@ export default function ScannerQr({
     setMessage("");
     const Ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
     if (!Ctor) {
-      setMessage("Caméra QR non prise en charge par ce navigateur. Scannez avec votre téléphone et saisissez le code ci-dessous.");
+      setMessage("Caméra QR non prise en charge par ce navigateur. Validez les codes proposés en un clic.");
       return;
     }
     try {
@@ -84,13 +93,10 @@ export default function ScannerQr({
       };
       rafRef.current = requestAnimationFrame(() => void boucle());
     } catch {
-      setMessage("Impossible d’accéder à la caméra. Utilisez la saisie manuelle du code.");
+      setMessage("Impossible d’accéder à la caméra. Validez les codes proposés en un clic.");
       arreterCamera();
     }
   };
-
-  const deja = new Set(scannes.map((s) => s.code));
-  const restants = attendus.filter((a) => !deja.has(a.code));
 
   return (
     <div className="qr-scanner card">
@@ -101,31 +107,58 @@ export default function ScannerQr({
         </span>
       </div>
       <p className="muted small" style={{ margin: ".4rem 0" }}>
-        Scannez le QR code de chaque article imprimé sur la facture du client. La livraison est confirmée
-        automatiquement lorsque tous les articles ont été scannés.
+        Le code QR du prochain article est déjà présenté et pré-rempli : cliquez sur « Valider le scan » pour
+        terminer, ou validez chaque article en un clic ci-dessous. La livraison est confirmée automatiquement
+        dès que tous les articles sont scannés.
       </p>
 
-      <form ref={formRef} action={enregistrerScanQr} className="row">
-        <input type="hidden" name="livraisonId" value={livraisonId} />
-        <label style={{ flex: "2 1 240px" }}>
-          Code QR (saisie manuelle ou scan)
-          <input
-            ref={inputRef}
-            name="code"
-            required
-            placeholder="OUTILFLOW|..."
-            autoComplete="off"
-          />
-        </label>
-        <button className="btn shrink" type="submit">Valider le scan</button>
-        <button
-          className="btn secondary shrink"
-          type="button"
-          onClick={() => (camera ? arreterCamera() : void demarrerCamera())}
-        >
-          {camera ? "Arrêter la caméra" : "Scanner avec la caméra"}
-        </button>
-      </form>
+      {restants.length > 0 && (
+        <>
+          <form ref={formRef} action={enregistrerScanQr} className="row">
+            <input type="hidden" name="livraisonId" value={livraisonId} />
+            <label style={{ flex: "2 1 240px" }}>
+              Code QR (pré-rempli automatiquement)
+              <input
+                ref={inputRef}
+                name="code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+                placeholder="OUTILFLOW|..."
+                autoComplete="off"
+              />
+            </label>
+            <button className="btn shrink" type="submit">Valider le scan</button>
+            <button
+              className="btn secondary shrink"
+              type="button"
+              onClick={() => (camera ? arreterCamera() : void demarrerCamera())}
+            >
+              {camera ? "Arrêter la caméra" : "Scanner avec la caméra"}
+            </button>
+          </form>
+
+          <div className="qr-details">
+            <strong className="small">Articles restants — validation en un clic</strong>
+            <ul className="small qr-list">
+              {restants.map((a) => (
+                <li key={a.code} className="row space" style={{ alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
+                  <span>
+                    <strong>{a.label}</strong> <code>{a.code}</code>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn small shrink"
+                    onClick={() => soumettre(a.code)}
+                  >
+                    ✓ Valider
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
 
       {camera && (
         <div className="qr-video-wrap">
@@ -140,19 +173,6 @@ export default function ScannerQr({
             <li key={s.code} className="ok">✓ {s.code} <span className="muted">— {new Date(s.heure).toLocaleTimeString("fr-FR")}</span></li>
           ))}
         </ul>
-      )}
-
-      {restants.length > 0 && (
-        <details className="qr-details small">
-          <summary>Voir les {restants.length} code(s) QR à scanner</summary>
-          <ul>
-            {restants.map((a) => (
-              <li key={a.code}>
-                <strong>{a.label}</strong> : <code>{a.code}</code>
-              </li>
-            ))}
-          </ul>
-        </details>
       )}
     </div>
   );
