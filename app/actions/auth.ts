@@ -117,6 +117,8 @@ export async function inscription(fd: FormData) {
       matriculeFiscale: role === "PROFESSIONNEL" ? matriculeFiscale : null,
     },
   });
+  // Session créée AVANT l'e-mail : l'utilisateur est connecté immédiatement,
+  // même si le serveur d'e-mails est lent ou injoignable.
   await createSession(user);
   const mail = await envoyerEmailBienvenue({ email, prenom, role }).catch((e) => ({
     sent: false as const,
@@ -125,8 +127,8 @@ export async function inscription(fd: FormData) {
   redirect(
     `/profil?ok=${encodeURIComponent(
       mail.sent
-        ? `Compte créé. Un e-mail de confirmation a été envoyé à ${email}.`
-        : `Compte créé, mais l’e-mail de confirmation n’a pas pu être envoyé : ${mail.reason ?? "raison inconnue"}.`,
+        ? `Compte créé : vous êtes connecté. Un e-mail de confirmation a été envoyé à ${email}.`
+        : `Compte créé : vous êtes connecté. L’e-mail de confirmation n’a pas pu être envoyé : ${mail.reason ?? "raison inconnue"}.`,
     )}`,
   );
 }

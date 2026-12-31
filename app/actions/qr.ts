@@ -15,11 +15,22 @@ export async function enregistrerScanQr(fd: FormData) {
   const livraisonId = Number(fd.get("livraisonId"));
   const code = fstr(fd, "code");
 
-  const l = await prisma.livraison.findFirst({
-    where: { id: livraisonId, livreurId: livreur.id },
+  const l = await prisma.livraison.findUnique({
+    where: { id: livraisonId },
     include: { commande: { include: { lignes: { include: { produit: true } } } } },
   });
-  if (!l) back("/livreur", "Livraison introuvable ou non affectée.");
+  if (!l) back("/livreur", "Livraison introuvable.");
+  // Si la livraison n'est pas encore affectée, le scan la prend en charge automatiquement.
+  if (l.livreurId !== null && l.livreurId !== livreur.id) {
+    back("/livreur", "Cette livraison est affectée à un autre livreur.");
+  }
+  if (l.livreurId === null) {
+    const r = await prisma.livraison.updateMany({
+      where: { id: livraisonId, livreurId: null },
+      data: { livreurId: livreur.id, dateAffectation: new Date() },
+    });
+    if (r.count !== 1) back("/livreur", "Cette livraison vient d’être prise par un autre livreur.");
+  }
   if (l.statut === "LIVREE" || l.statut === "ECHEC") back("/livreur", "Cette livraison est déjà terminée.");
 
   const attendus = l.commande.lignes.map((x) =>
@@ -54,12 +65,15 @@ export async function enregistrerScanQr(fd: FormData) {
     } catch (e) {
       back("/livreur", e instanceof Error ? e.message : "Erreur lors de la clôture.");
     }
-    const mail = await envoyerEmailFacture(commandeId).catch(() => ({ sent: false }));
+    const mail = await envoyerEmailFacture(commandeId).catch((e) => ({
+      sent: false as const,
+      reason: e instanceof Error ? e.message : "Erreur e-mail",
+    }));
     back(
       "/livreur",
       mail.sent
         ? "Tous les QR codes ont été scannés : livraison confirmée et facture envoyée au client."
-        : "Tous les QR codes ont été scannés : livraison confirmée.",
+        : `Tous les QR codes ont été scannés : livraison confirmée, mais l’e-mail de facture n’a pas pu être envoyé (${mail.reason ?? "raison inconnue"}).`,
       "ok",
     );
   }

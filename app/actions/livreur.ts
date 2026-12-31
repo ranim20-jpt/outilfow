@@ -43,9 +43,20 @@ export async function majStatutLivraison(fd: FormData) {
   const statut = fstr(fd, "statut");
   if (!AUTORISES.includes(statut)) back("/livreur", "Statut invalide.");
 
-  // Un livreur ne peut modifier que les livraisons qui lui sont affectées
-  const livraison = await prisma.livraison.findFirst({ where: { id: livraisonId, livreurId: livreur.id } });
+  const livraison = await prisma.livraison.findUnique({ where: { id: livraisonId } });
   if (!livraison) back("/livreur", "Livraison introuvable.");
+  // Une livraison non affectée est automatiquement prise en charge par le livreur
+  // qui la valide : pas besoin de cliquer d'abord sur « Prendre en charge ».
+  if (livraison.livreurId !== null && livraison.livreurId !== livreur.id) {
+    back("/livreur", "Cette livraison est affectée à un autre livreur.");
+  }
+  if (livraison.livreurId === null) {
+    const r = await prisma.livraison.updateMany({
+      where: { id: livraisonId, livreurId: null },
+      data: { livreurId: livreur.id, dateAffectation: new Date() },
+    });
+    if (r.count !== 1) back("/livreur", "Cette livraison vient d’être prise par un autre livreur.");
+  }
   if (livraison.statut === "LIVREE" || livraison.statut === "ECHEC") {
     back("/livreur", "Cette livraison est déjà terminée.");
   }

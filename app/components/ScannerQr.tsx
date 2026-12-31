@@ -31,10 +31,6 @@ export default function ScannerQr({
   const deja = new Set(scannes.map((s) => s.code));
   const restants = attendus.filter((a) => !deja.has(a.code));
   const prochain = restants[0]?.code ?? "";
-  const [code, setCode] = useState(prochain);
-
-  // Après chaque validation, le champ est pré-rempli avec le prochain code attendu.
-  useEffect(() => setCode(prochain), [prochain]);
 
   const arreterCamera = () => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -46,9 +42,10 @@ export default function ScannerQr({
 
   useEffect(() => () => arreterCamera(), []);
 
+  // Utilisé uniquement pour le scan par caméra : on écrit directement dans
+  // l'input avant de soumettre (pas d'état React contrôlé, donc pas de race).
   const soumettre = (unCode: string) => {
     if (!unCode) return;
-    setCode(unCode);
     if (inputRef.current) inputRef.current.value = unCode;
     formRef.current?.requestSubmit();
   };
@@ -107,9 +104,9 @@ export default function ScannerQr({
         </span>
       </div>
       <p className="muted small" style={{ margin: ".4rem 0" }}>
-        Le code QR du prochain article est déjà présenté et pré-rempli : cliquez sur « Valider le scan » pour
-        terminer, ou validez chaque article en un clic ci-dessous. La livraison est confirmée automatiquement
-        dès que tous les articles sont scannés.
+        Le code QR du prochain article est déjà pré-rempli : cliquez sur « Valider le scan » ou validez
+        chaque article en un clic ci-dessous. La livraison est confirmée automatiquement dès que tous les
+        articles sont scannés.
       </p>
 
       {restants.length > 0 && (
@@ -119,10 +116,10 @@ export default function ScannerQr({
             <label style={{ flex: "2 1 240px" }}>
               Code QR (pré-rempli automatiquement)
               <input
+                key={prochain}
                 ref={inputRef}
                 name="code"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
+                defaultValue={prochain}
                 required
                 placeholder="OUTILFLOW|..."
                 autoComplete="off"
@@ -146,13 +143,13 @@ export default function ScannerQr({
                   <span>
                     <strong>{a.label}</strong> <code>{a.code}</code>
                   </span>
-                  <button
-                    type="button"
-                    className="btn small shrink"
-                    onClick={() => soumettre(a.code)}
-                  >
-                    ✓ Valider
-                  </button>
+                  <form action={enregistrerScanQr}>
+                    <input type="hidden" name="livraisonId" value={livraisonId} />
+                    <input type="hidden" name="code" value={a.code} />
+                    <button type="submit" className="btn small shrink">
+                      ✓ Valider
+                    </button>
+                  </form>
                 </li>
               ))}
             </ul>

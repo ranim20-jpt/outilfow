@@ -174,19 +174,28 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
         />
       )}
       {!terminee(l.statut) && (
-        <form action={majStatutLivraison} className="row">
-          <input type="hidden" name="livraisonId" value={l.id} />
-          <select name="statut" defaultValue={l.statut === "EN_ATTENTE" ? "EN_PREPARATION" : l.statut}>
-            {CHOIX.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <button className="btn shrink" type="submit">
-            Mettre à jour
-          </button>
-        </form>
+        <>
+          <form action={majStatutLivraison} className="row">
+            <input type="hidden" name="livraisonId" value={l.id} />
+            <select name="statut" defaultValue={l.statut === "EN_ATTENTE" ? "EN_PREPARATION" : l.statut}>
+              {CHOIX.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <button className="btn secondary shrink" type="submit">
+              Mettre à jour
+            </button>
+          </form>
+          <form action={majStatutLivraison}>
+            <input type="hidden" name="livraisonId" value={l.id} />
+            <input type="hidden" name="statut" value="LIVREE" />
+            <button className="btn shrink" type="submit">
+              ✓ Confirmer la livraison
+            </button>
+          </form>
+        </>
       )}
       <ul className="timeline">
         {l.historique.map((h) => (
@@ -232,12 +241,29 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
       <p className="muted small">
         Total commande : {dt(l.commande.total)} · passée le {fmtDate(l.commande.dateCommande)}
       </p>
-      <form action={prendreEnCharge}>
-        <input type="hidden" name="livraisonId" value={l.id} />
-        <button className="btn shrink" type="submit">
-          Prendre en charge
-        </button>
-      </form>
+      <ScannerQr
+        livraisonId={l.id}
+        attendus={l.commande.lignes.map((x) => ({
+          code: contenuQrLigne({ commandeId: l.commandeId, ligneId: x.id, codeStq: x.produit.codeStq }),
+          label: `${x.quantite} × ${x.produit.nom}`,
+        }))}
+        scannes={[]}
+      />
+      <div className="row">
+        <form action={prendreEnCharge}>
+          <input type="hidden" name="livraisonId" value={l.id} />
+          <button className="btn secondary shrink" type="submit">
+            Prendre en charge
+          </button>
+        </form>
+        <form action={majStatutLivraison}>
+          <input type="hidden" name="livraisonId" value={l.id} />
+          <input type="hidden" name="statut" value="LIVREE" />
+          <button className="btn shrink" type="submit">
+            ✓ Confirmer la livraison
+          </button>
+        </form>
+      </div>
     </div>
   );
 
@@ -246,6 +272,8 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
       <h1>Mes livraisons</h1>
       <Flash error={sp.error} ok={sp.ok} />
 
+      <div className="livreur-cols">
+      <div className="livreur-col">
       <section className="card tournee">
         <div className="row space" style={{ alignItems: "center" }}>
           <div>
@@ -313,6 +341,7 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
         )}
       </section>
 
+      <section>
       <h2>Nouvelles livraisons à prendre ({disponibles.length})</h2>
       <p className="muted small">
         Commandes à livrer non encore affectées. Prenez-en une en charge pour la voir dans vos
@@ -323,7 +352,21 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
       ) : (
         <div className="grid deliveries">{disponibles.map(carteDisponible)}</div>
       )}
+      </section>
 
+      <section>
+      <h2>Hors Nabeul ({horsNabeul.length})</h2>
+      <p className="muted small">Livraisons dans les autres gouvernorats.</p>
+      {horsNabeul.length === 0 ? (
+        <p className="card muted">Aucune livraison à effectuer hors de Nabeul.</p>
+      ) : (
+        <div className="grid deliveries">{horsNabeul.map((l) => carte(l, false))}</div>
+      )}
+      </section>
+      </div>
+
+      <div className="livreur-col">
+      <section>
       <h2>À Nabeul ({aNabeul.length})</h2>
       <p className="muted small">
         Livraisons dans le gouvernorat de Nabeul · la position réelle du client est affichée sur la carte.
@@ -333,21 +376,16 @@ export default async function LivreurPage({ searchParams }: { searchParams: SP }
       ) : (
         <div className="grid deliveries">{aNabeul.map((l) => carte(l, true))}</div>
       )}
-
-      <h2>Hors Nabeul ({horsNabeul.length})</h2>
-      <p className="muted small">Livraisons dans les autres gouvernorats.</p>
-      {horsNabeul.length === 0 ? (
-        <p className="card muted">Aucune livraison à effectuer hors de Nabeul.</p>
-      ) : (
-        <div className="grid deliveries">{horsNabeul.map((l) => carte(l, false))}</div>
-      )}
+      </section>
 
       {finies.length > 0 && (
-        <>
+        <section>
           <h2>Terminées ({finies.length})</h2>
           <div className="grid deliveries">{finies.map((l) => carte(l, false))}</div>
-        </>
+        </section>
       )}
+      </div>
+      </div>
     </>
   );
 }

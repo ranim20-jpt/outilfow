@@ -3,6 +3,10 @@ import { prisma } from "@/lib/db";
 import { ENTREPRISE, MODES_PAIEMENT, ROLE_LABELS, TVA_TAUX, labelOf, type Role } from "@/lib/constants";
 import { dt, fmtDate } from "@/lib/format";
 import { montantHT } from "@/lib/facture";
+import { contenuQrLigne, qrDataUrl } from "@/lib/qr";
+
+/** Un serveur e-mail injoignable (ex. ports SMTP bloqués) ne doit jamais bloquer l'action de l'utilisateur. */
+const DELAI_ENVOI_MS = 6500;
 
 type EnvoiResult = { sent: boolean; reason?: string };
 
@@ -49,6 +53,28 @@ function smtpConfig(): ConfigMail | null {
 
 /** Envoie un e-mail via l'API HTTPS (Brevo) si configurée, sinon par SMTP. */
 async function envoyerMail(cfg: ConfigMail, message: { to: string; subject: string; html: string; text: string }) {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const delai = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Le serveur e-mail ne répond pas (délai dépassé)."));
+    }, DELAI_ENVOI_MS);
+  });
+  // Évite un rejet non géré si l'envoi se termine avant le délai.
+  delai.catch(() => null);
+  try {
+    await Promise.race([envoyerUnMail(cfg, message, controller.signal), delai]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function envoyerUnMail(
+  cfg: ConfigMail,
+  message: { to: string; subject: string; html: string; text: string },
+  signal: AbortSignal,
+) {
   if (cfg.mode === "api") {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -60,7 +86,7 @@ async function envoyerMail(cfg: ConfigMail, message: { to: string; subject: stri
         htmlContent: message.html,
         textContent: message.text,
       }),
-      signal: AbortSignal.timeout(20000),
+      signal,
     });
     if (!r.ok) {
       throw new Error(`API e-mail (${r.status}) : ${(await r.text()).slice(0, 200)}`);
@@ -73,11 +99,16 @@ async function envoyerMail(cfg: ConfigMail, message: { to: string; subject: stri
     port: cfg.port,
     secure: cfg.secure,
     auth: cfg.auth,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 20000,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 6000,
   });
-  await transport.sendMail({ from: cfg.from, ...message });
+  signal.addEventListener("abort", () => { try { transport.close(); } catch { /* ignore */ } }, { once: true });
+  try {
+    await transport.sendMail({ from: cfg.from, ...message });
+  } finally {
+    try { transport.close(); } catch { /* ignore */ }
+  }
 }
 
 function escapeHtml(s: string) {
@@ -88,7 +119,9 @@ function escapeHtml(s: string) {
     .replace(/"/g, "&quot;");
 }
 
-function factureHtml(c: {
+/** Rendu HTML de la facture envoyée par e-mail (identique à la facture imprimée). */
+export async function factureHtml(c: {
+  id: number;
   numeroFacture: string;
   datePaiement: Date;
   dateCommande: Date;
@@ -96,23 +129,29 @@ function factureHtml(c: {
   modePaiement: string | null;
   total: number;
   user: { prenom: string; nom: string; email: string; telephone: string | null; adresse: string | null; raisonSociale: string | null; matriculeFiscale: string | null };
-  lignes: { quantite: number; prixUnitaire: number; sousTotal: number; produit: { nom: string; codeStq: string; unite: string } }[];
+  lignes: { id: number; quantite: number; prixUnitaire: number; sousTotal: number; produit: { nom: string; codeStq: string; unite: string } }[];
   livraison: { adresseLivraison: string; ville: string | null; gouvernorat: string | null; fraisLivraison: number } | null;
 }) {
   const sousTotal = c.lignes.reduce((s, l) => s + l.sousTotal, 0);
   const frais = c.livraison?.fraisLivraison ?? 0;
   const totalHT = montantHT(c.total);
   const tva = Math.round((c.total - totalHT) * 1000) / 1000;
-  const rows = c.lignes
-    .map(
-      (l) => `<tr>
+  const rows = await Promise.all(
+    c.lignes.map(async (l) => {
+      const qr = await qrDataUrl(
+        contenuQrLigne({ commandeId: c.id, ligneId: l.id, codeStq: l.produit.codeStq }),
+        68,
+      );
+      return `<tr>
         <td style="padding:8px;border-bottom:1px solid #e5e7eb">${escapeHtml(l.produit.nom)}<div style="color:#6b7280;font-size:12px">${escapeHtml(l.produit.codeStq)} · ${escapeHtml(l.produit.unite)}</div></td>
         <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right">${l.quantite}</td>
         <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right">${dt(l.prixUnitaire)}</td>
         <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right">${dt(l.sousTotal)}</td>
-      </tr>`,
-    )
-    .join("");
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:center"><img src="${qr}" alt="QR produit" width="68" height="68" style="display:inline-block;width:68px;height:68px" /></td>
+      </tr>`;
+    }),
+  );
+  const corpsLignes = rows.join("");
 
   const adresseLivraison = c.livraison
     ? [c.livraison.adresseLivraison, c.livraison.ville, c.livraison.gouvernorat].filter(Boolean).join(", ")
@@ -133,8 +172,8 @@ function factureHtml(c: {
         <td style="vertical-align:top"><div style="color:#6b7280;font-size:12px;text-transform:uppercase">Livraison / paiement</div><div style="font-size:13px">${escapeHtml(adresseLivraison)}</div><div style="color:#6b7280;font-size:13px">${escapeHtml(labelOf(MODES_PAIEMENT, c.modePaiement ?? ""))}</div></td>
       </tr></table>
       <table style="width:100%;border-collapse:collapse;font-size:14px">
-        <thead><tr style="background:#f6f8fa"><th style="padding:8px;text-align:left">Désignation</th><th style="padding:8px;text-align:right">Qté</th><th style="padding:8px;text-align:right">P.U.</th><th style="padding:8px;text-align:right">Montant</th></tr></thead>
-        <tbody>${rows}</tbody>
+        <thead><tr style="background:#f6f8fa"><th style="padding:8px;text-align:left">Désignation</th><th style="padding:8px;text-align:right">Qté</th><th style="padding:8px;text-align:right">P.U.</th><th style="padding:8px;text-align:right">Montant</th><th style="padding:8px;text-align:center">QR produit</th></tr></thead>
+        <tbody>${corpsLignes}</tbody>
       </table>
       <table style="width:320px;max-width:100%;margin-left:auto;margin-top:16px;font-size:14px;border-collapse:collapse">
         <tr><td style="padding:4px 0;color:#6b7280">Sous-total</td><td style="padding:4px 0;text-align:right">${dt(sousTotal)}</td></tr>
@@ -143,6 +182,14 @@ function factureHtml(c: {
         <tr><td style="padding:4px 0;color:#6b7280">TVA ${Math.round(TVA_TAUX * 100)}% (incluse)</td><td style="padding:4px 0;text-align:right">${dt(tva)}</td></tr>
         <tr><td style="padding:8px 0;border-top:2px solid #0e2a3a;font-weight:700">Total TTC payé</td><td style="padding:8px 0;border-top:2px solid #0e2a3a;text-align:right;font-weight:700">${dt(c.total)}</td></tr>
       </table>
+      <div style="margin-top:28px;display:flex;justify-content:flex-end">
+        <div style="min-width:240px;text-align:center">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;font-weight:700;margin-bottom:4px">Signature et cachet</div>
+          <div style="font-family:'Brush Script MT','Segoe Script','Lucida Handwriting',cursive;font-size:27px;color:#1f3642;line-height:1.2;margin:10px 0 4px">${escapeHtml(ENTREPRISE.nom)}</div>
+          <div style="height:1px;background:#8a9aa5;margin:8px 0 5px"></div>
+          <div style="color:#6b7280;font-size:12px">${escapeHtml(ENTREPRISE.nom)}</div>
+        </div>
+      </div>
       <p style="margin:24px 0 0;color:#6b7280;font-size:13px">Merci de votre confiance. Ceci est une facture générée automatiquement par OutilFlow.</p>
     </div>
   </div></body></html>`;
@@ -256,7 +303,8 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
     return { sent: false, reason: "La commande n’est pas payée ou la facture n’est pas générée." };
   }
 
-  const html = factureHtml({
+  const html = await factureHtml({
+    id: c.id,
     numeroFacture: c.numeroFacture,
     datePaiement: c.datePaiement,
     dateCommande: c.dateCommande,
@@ -268,14 +316,17 @@ export async function envoyerEmailFacture(commandeId: number): Promise<EnvoiResu
     livraison: c.livraison,
   });
 
-  await envoyerMail(cfg, {
-    to: c.user.email,
-    subject: `Votre facture ${c.numeroFacture} - ${ENTREPRISE.nom}`,
-    html,
-    text: `Bonjour ${c.user.prenom} ${c.user.nom},\n\nVotre commande #${c.id} a été livrée.\nFacture : ${c.numeroFacture}\nTotal TTC : ${dt(c.total)}\nDate : ${fmtDate(c.datePaiement)}\n\nMerci de votre confiance.\n${ENTREPRISE.nom}`,
-  });
-
-  return { sent: true };
+  try {
+    await envoyerMail(cfg, {
+      to: c.user.email,
+      subject: `Votre facture ${c.numeroFacture} - ${ENTREPRISE.nom}`,
+      html,
+      text: `Bonjour ${c.user.prenom} ${c.user.nom},\n\nVotre commande #${c.id} a été livrée.\nFacture : ${c.numeroFacture}\nTotal TTC : ${dt(c.total)}\nDate : ${fmtDate(c.datePaiement)}\n\nMerci de votre confiance.\n${ENTREPRISE.nom}`,
+    });
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, reason: e instanceof Error ? e.message : "Erreur d’envoi" };
+  }
 }
 
 function modeleNotification(html: string): string {
@@ -310,13 +361,17 @@ async function envoyerMessageCommande(params: {
     <p style="margin:0 0 18px"><a href="${escapeHtml(lien)}" style="display:inline-block;background:#c2620f;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700">${escapeHtml(params.bouton)}</a></p>
     <p style="margin:0;color:#6b7280;font-size:13px">Référence : commande #${c.id} · Total : ${dt(c.total)}</p>
   `);
-  await envoyerMail(cfg, {
-    to: c.user.email,
-    subject: `${params.sujet} - Commande #${c.id} - ${ENTREPRISE.nom}`,
-    html,
-    text: `Bonjour ${c.user.prenom} ${c.user.nom},\n\n${params.intro}\n\n${lien}\n\n${ENTREPRISE.nom}`,
-  });
-  return { sent: true };
+  try {
+    await envoyerMail(cfg, {
+      to: c.user.email,
+      subject: `${params.sujet} - Commande #${c.id} - ${ENTREPRISE.nom}`,
+      html,
+      text: `Bonjour ${c.user.prenom} ${c.user.nom},\n\n${params.intro}\n\n${lien}\n\n${ENTREPRISE.nom}`,
+    });
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, reason: e instanceof Error ? e.message : "Erreur d’envoi" };
+  }
 }
 
 /** Relance automatique lorsque la commande est prête (retrait ou livraison). */

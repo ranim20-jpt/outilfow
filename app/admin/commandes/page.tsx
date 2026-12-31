@@ -6,7 +6,7 @@ import { dt, fmtDate } from "@/lib/format";
 import AdminNav from "../../components/AdminNav";
 import Flash from "../../components/Flash";
 import { affecterLivreur, changerStatutCommande, changerStatutLivraisonAdmin, relancerPaiement } from "../../actions/admin";
-import { marquerPaye } from "../../actions/paiement";
+import { marquerPaye, renvoyerFacture } from "../../actions/paiement";
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -66,6 +66,12 @@ export default async function AdminCommandesPage({ searchParams }: { searchParam
                         <Link href={`/commandes/${c.id}/facture`} className="small">
                           Facture
                         </Link>
+                        <form action={renvoyerFacture}>
+                          <input type="hidden" name="commandeId" value={c.id} />
+                          <button className="btn secondary small" type="submit">
+                            Renvoyer facture ✉
+                          </button>
+                        </form>
                       </>
                     ) : (
                       <>

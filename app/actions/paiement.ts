@@ -113,6 +113,34 @@ export async function marquerPaye(fd: FormData) {
     },
   });
   await enregistrerHistoriqueCommande(prisma, commande.id, "PAYE", datePaiement);
-  await envoyerEmailFacture(commande.id).catch(() => null);
-  back("/admin/commandes", `Commande #${commande.id} marquée comme payée. Facture envoyée au client.`, "ok");
+  const mail = await envoyerEmailFacture(commande.id);
+  back(
+    "/admin/commandes",
+    mail.sent
+      ? `Commande #${commande.id} marquée comme payée. Facture envoyée au client.`
+      : `Commande #${commande.id} marquée comme payée, mais la facture n’a pas pu être envoyée : ${mail.reason ?? "raison inconnue"}.`,
+    "ok",
+  );
+}
+
+/** Permet à l'administrateur de réenvoyer une facture déjà générée au client. */
+export async function renvoyerFacture(fd: FormData) {
+  await requireUser(["ADMIN"]);
+  const commandeId = Number(fd.get("commandeId"));
+  const commande = await prisma.commande.findUnique({
+    where: { id: commandeId },
+    include: { user: true },
+  });
+  if (!commande) back("/admin/commandes", "Commande introuvable.");
+  if (commande.paiementStatut !== "PAYE" || !commande.numeroFacture) {
+    back("/admin/commandes", "Cette commande n’a pas encore de facture payée.");
+  }
+  const mail = await envoyerEmailFacture(commande.id);
+  back(
+    "/admin/commandes",
+    mail.sent
+      ? `Facture ${commande.numeroFacture} envoyée à ${commande.user.email}.`
+      : `Envoi de la facture ${commande.numeroFacture} impossible : ${mail.reason ?? "raison inconnue"}.`,
+    mail.sent ? "ok" : "error",
+  );
 }

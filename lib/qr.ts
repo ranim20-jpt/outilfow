@@ -19,3 +19,14 @@ export async function qrSvg(texte: string, width = 72): Promise<string> {
     color: { dark: "#0d2c3f", light: "#ffffff" },
   });
 }
+
+/** Génère un QR code PNG en data URI (compatible avec les e-mails). */
+export async function qrDataUrl(texte: string, width = 72): Promise<string> {
+  return QRCode.toDataURL(texte, {
+    type: "image/png",
+    errorCorrectionLevel: "M",
+    margin: 1,
+    width,
+    color: { dark: "#0d2c3f", light: "#ffffff" },
+  });
+}
